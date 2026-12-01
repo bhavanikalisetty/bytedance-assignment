@@ -125,12 +125,12 @@
       "coverage": "Use the camera positions and cuts described in the action. Leave lettering for the edit.",
       "seconds": 4,
       "anchor": "Tala is on the rear half of the roof as the car travels right.",
-      "action": "The sedan travels right. The marshal drops onto the front corner. A close view follows his hands onto the edge, then the wide finds Tala crouching behind him.",
-      "camera": "Side-on bridge wide. A close-up shows the grip, then return to the same side of the car.",
-      "exit": "The marshal is on the front corner facing Tala.",
+      "action": "The blue sedan travels right in profile. One continuous take carries the marshal from the bridge to the front passenger door. Tala stays on the rear half of the roof.",
+      "camera": "Keep one side-on view from the jump through contact and the climb. Track the passenger-side mirror and forward wheel.",
+      "exit": "The marshal holds the forward passenger corner above Kit, facing Tala.",
       "sound": "Rain drops back under the exterior blow and the grip.",
-      "check": "Keep the nose right, Tala at the rear, and the marshal at the forward corner.",
-      "repair": "The sedan travels right. The marshal drops onto the front corner. A close view follows his hands onto the edge, then the wide finds Tala crouching behind him.",
+      "check": "Keep the nose right, Tala at the rear, and the marshal beside Kit’s door. Bo stays on the far side.",
+      "repair": "The blue sedan travels right in profile. One continuous take carries the marshal from the bridge to the front passenger door. Tala stays on the rear half of the roof.",
       "refs": [
         "quay",
         "strike"
@@ -142,12 +142,12 @@
       "coverage": "Use the camera positions and cuts described in the action. Leave lettering for the edit.",
       "seconds": 2,
       "anchor": "The marshal clings to the forward roof edge.",
-      "action": "Kit leans out of the passenger window. Tala takes the hilt in open air and turns toward the front of the car.",
+      "action": "Kit passes the hilt from the front passenger window, on the same side where the marshal hangs. Tala takes the hilt outside the car, then faces forward.",
       "camera": "Tala above, Kit below, the roof edge visible between them.",
       "exit": "The hilt is in Tala’s hand, outside the car.",
       "sound": "Fabric, glove and metal clip.",
       "check": "Both hands and the hilt must clear the window frame.",
-      "repair": "Kit leans out of the passenger window. Tala takes the hilt in open air and turns toward the front of the car.",
+      "repair": "Kit passes the hilt from the front passenger window, on the same side where the marshal hangs. Tala takes the hilt outside the car, then faces forward.",
       "refs": [
         "kit",
         "tala"
