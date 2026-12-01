@@ -1,11 +1,21 @@
 import "./style.css";
 import "./art-direction.css";
+import "./creator.css";
+import {
+  creatorPage,
+  isBlankProject,
+  readDraft,
+  storeDraft,
+} from "./creator.js";
+import { brand, filmPoster, posterAlt } from "./release.js";
 import { loadCore } from "./load-core.js";
 import {
   emptyFilm,
   shotPrompt,
   stillPrompt,
   validateFilm,
+  validateCut,
+  readEditableFilm,
   videoModel,
   shotFields,
 } from "./film.js";
@@ -25,6 +35,7 @@ import {
 } from "./media.js";
 const root = document.querySelector("#app"),
   dialog = document.querySelector("#modal");
+let onHome = true;
 let p,
   tab = "Workbench",
   pick = "s01",
@@ -86,6 +97,7 @@ function event(kind, detail, extra = {}) {
   p.events.push({ time: new Date().toISOString(), kind, detail, ...extra });
 }
 const save = async () => {
+  p.updated = new Date().toISOString();
   await put("projects", p.id, p);
   await put("prefs", "active", p.id);
   if (p.huntEdition) await put("prefs", "huntBoardProject", p.id);
@@ -116,7 +128,9 @@ async function demo() {
   return q;
 }
 function tabs(to) {
+  onHome = false;
   tab = to;
+  history.replaceState(null, "", "/?project=" + encodeURIComponent(p.id));
   render();
   scrollTo({ top: 0, behavior: "instant" });
 }
@@ -147,13 +161,15 @@ function hero() {
   const f = p.film,
     images = cover();
   const visual = p.huntEdition
-    ? '<div class="core-stage"><core-view></core-view><div class="core-legend"><span>QUEST DRUM · MATERIAL STUDY</span><span>DRAG TO TURN</span></div></div>'
+    ? filmPoster
+      ? `<div class="project-cover"><img src="${filmPoster}" alt="${safe(posterAlt)}"></div>`
+      : '<div class="core-stage"><core-view></core-view><div class="core-legend"><span>Quest drum · Material study</span><span>Drag to turn</span></div></div>'
     : images.length
       ? '<div class="cover">' +
         images.map((a) => coverImage(a)).join("") +
         "</div>"
       : "";
-  return `<section class="hero"><div class="hero-copy"><div class="eyebrow">${safe(f.ratio)} &nbsp; / &nbsp; ${f.duration} SEC &nbsp; / &nbsp; ${f.shots.length} SHOTS</div><h1>${safe(f.title)}</h1><div class="mission">${safe(f.mission)}</div><p>${safe(p.huntEdition ? "Iri rides. Moss catches. Fen takes the wheel. You control whoever holds the core as three hunters fight the machine that remembers every run." : f.brief)}</p><div class="controls">${p.huntEdition ? btn("shot", "Open pilot shot", "lime", f.preferredPilot || "s04") + '<a href="/moodboard" class="btn text-button">View moodboard ↗</a>' : btn("brief", "Edit film brief", "lime")}</div></div>${visual}</section>`;
+  return `<section class="hero ${visual ? "" : "no-cover"}"><div class="hero-copy"><div class="eyebrow">${safe(f.ratio)} &nbsp; / &nbsp; ${f.duration} SEC &nbsp; / &nbsp; ${f.shots.length} SHOTS</div><h1>${safe(f.title)}</h1><div class="mission">${safe(f.mission)}</div><p>${safe(p.huntEdition ? "Iri rides. Moss catches. Fen takes the wheel. You control whoever holds the core as three hunters fight the machine that remembers every run." : f.brief)}</p><div class="controls">${p.huntEdition ? btn("shot", "Open pilot shot", "lime", f.preferredPilot || "s04") + '<a href="/moodboard" class="btn text-button">View moodboard</a>' : f.shots.length ? btn("brief", "Edit film brief", "lime") : btn("plan", "Plan shot list", "lime") + btn("addshot", "Add a shot manually", "text-button")}</div></div>${visual}</section>`;
 }
 function heading(title, sub = "", actions = "", h = "h1") {
   return `<div class="headrow"><div><${h}>${safe(title)}</${h}>${sub ? '<p class="muted">' + safe(sub) + "</p>" : ""}</div><div class="controls">${actions}</div></div>`;
@@ -165,8 +181,10 @@ function onWork() {
     heading(
       "Production board",
       "",
-      btn("plan", "Plan from brief", "small") +
-        btn("tab", "View all shots", "small", "Shot list"),
+      f.shots.length
+        ? btn("plan", "Plan from brief", "small") +
+            btn("tab", "View all shots", "small", "Shot list")
+        : "",
       "h2",
     ) +
     (f.shots.length
@@ -178,7 +196,7 @@ function onWork() {
           )
           .join("") +
         "</div>"
-      : '<div class="slot">Add a brief and plan your first sequence.</div>')
+      : '<div class="slot">Your shot list will appear here as you plan the sequence.</div>')
   );
 }
 function board() {
@@ -192,7 +210,7 @@ function board() {
         btn("copy", "Draft treatment") +
         btn("print", "Print / PDF") +
         (p.huntEdition
-          ? '<a class="btn" href="/moodboard">View director’s board ↗</a>' +
+          ? '<a class="btn" href="/moodboard">View director’s board</a>' +
             ([...p.assets, ...p.takes].some((a) => a.boardPin)
               ? btn("boardrelease", "Export board selections", "small")
               : "")
@@ -209,6 +227,16 @@ function board() {
   <div class="grid two"><article class="card notes"><h3>Treatment</h3><p>${safe(f.treatment || f.brief || "Add the story in Edit brief.")}</p><h3>Look</h3><p>${safe(f.look)}</p><h3>Sound</h3><p>${safe(f.sound)}</p>${btn("brief", "Edit brief", "small noprint")}</article><article class="card notes"><h3>Cast & continuity</h3><p>${safe(f.continuity)}</p>${(f.cast || []).map((c) => "<p><b>" + safe(c.name) + "</b> · " + safe(c.detail) + "</p>").join("")}<h3>References</h3>${(f.references || []).map((r) => "<p>" + (goodURL(r.thumbnail) ? '<img class="check-thumb" loading="lazy" referrerpolicy="no-referrer" src="' + attr(r.thumbnail) + '" alt="Visual reference">' : "") + safe(r.note) + " " + (goodURL(r.url) ? '<a target="_blank" rel="noreferrer" href="' + attr(r.url) + '">' + safe(r.title) + "</a>" : safe(r.title)) + "</p>").join("")}</article></div>`
   );
 }
+function continuityCheck(shot) {
+  const hound =
+    p.huntEdition &&
+    /hound|quadruped/i.test(
+      [shot.action, shot.check, shot.anchor, shot.exit].join(" "),
+    );
+  return hound
+    ? "Track all four hound legs through contact and occlusion. Check that the same leg reappears and that the stance, core and riders stay consistent across the cut."
+    : "Follow each character, prop and contact point from the opening frame to the last. Check the direction of movement against the next shot.";
+}
 function shotList() {
   const f = p.film,
     s = getShot();
@@ -224,6 +252,7 @@ function shotList() {
       "Shot list",
       f.title,
       btn("addshot", "Add shot", "small") +
+        btn("prompts", "Download prompts", "small") +
         btn("batch", "Generate remaining", "primary") +
         btn("export", "Export MP4"),
     ) +
@@ -232,7 +261,7 @@ function shotList() {
   <div class="linebar"><span class="tag">${s.id}</span><span class="time">${shotTimes(s.id)}–${shotTimes(s.id) + s.seconds}s</span>${p.pilot === s.id ? '<span class="tag">Pilot approved</span>' : ""}</div>
   ${heading(s.name, "", btn("editshot", "Edit directions", "small"), "h2")}<p>${safe(s.action)}</p><p class="desc"><strong>Camera</strong> · ${safe(s.camera)}</p>
   <p class="desc"><strong>Sound</strong> · ${safe(s.sound)}</p><details><summary>Model prompt and references</summary><pre>${safe(shotPrompt(f, s, refList(s)))}</pre><div class="controls">${btn("editshot", "Assign references", "small")}${btn("still", "Generate Seedream key", "small")}</div></details>
-  <div class="box"><b>Continuity check</b> · ${safe(s.check)}<br><b>If the take misses</b> · ${safe(s.repair)}</div>
+  <div class="box"><b>Continuity check</b><p>${safe(s.check)} ${safe(continuityCheck(s))}</p><b>If the take misses</b><p>${safe(s.repair)}</p></div>
   <div class="headrow"><h2>Takes</h2><div class="controls">${btn("importtake", "Import take", "small")}${btn("generate", "Generate take", "primary")}</div></div>
   ${
     ts.length
@@ -241,7 +270,7 @@ function shotList() {
           .reverse()
           .map(
             (t) =>
-              `<div class="card"><div class="row"><b>${safe(t.label)}</b><span class="tag">${safe(t.status)}</span></div>${t.blob ? `<video class="take-video" controls preload="metadata" data-take="${t.id}"></video><div class="controls">${btn("select", p.selected[s.id] === t.id ? "Selected" : "Select take", "small", t.id)}${btn("capture", "Use frame as reference", "small", t.id)}${btn("vision", "Review frames", "small", t.id)}${btn("trim", "Set in point", "small", t.id)}${pinButton(t)}</div>` : t.providerId ? btn("poll", "Check / save result", "small", t.id) : ""} ${t.problem ? "<p>" + safe(t.problem) + "</p>" : ""}${t.review ? "<p>" + safe(t.review) + "</p>" : ""}${btn("feedback", "Record review", "quiet small", t.id)}</div>`,
+              `<div class="card"><div class="row"><b>${safe(t.label)}</b><span class="tag">${safe(t.status)}</span></div>${t.blob ? `<video class="take-video" controls preload="metadata" data-take="${t.id}"></video><div class="controls">${btn("select", p.selected[s.id] === t.id ? "Selected" : "Select take", "small", t.id)}${btn("capture", "Use frame as reference", "small", t.id)}${btn("vision", "Review frames", "small", t.id)}${btn("trim", "Set in point", "small", t.id)}${pinButton(t)}</div>` : t.providerId ? btn("poll", "Check / save result", "small", t.id) : ""} ${t.problem ? "<p>" + safe(t.problem) + "</p>" : ""}${t.review ? "<p>" + safe(t.review) + "</p>" : ""}${t.humanDecision ? "<p><b>Editor review · " + safe(t.humanDecision) + "</b> " + safe(t.reviewReason) + "</p>" : ""}${btn("feedback", "Review take", "quiet small", t.id)}</div>`,
           )
           .join("")
       : '<div class="slot">No takes yet. Generate the pilot or import an existing clip.</div>'
@@ -297,7 +326,7 @@ function notebook() {
         .join(" · ") || "No accepted provider calls recorded."
     }</p></div><div class="card"><span class="time">Recorded work time</span><h2>${Math.round(p.timers.reduce((n, i) => n + (new Date(i.end || Date.now()) - new Date(i.start)), 0) / 60000)} min</h2><p>${p.timers.at(-1)?.end == null && p.timers.length ? "Timer running" : "From recorded work sessions"}</p></div></div>
  ${heading("Making-of", "", btn("making", "Build note", "small") + btn("polish", "Draft narration", "small") + btn("makingdl", "Download note", "small"), "h2")}<div class="card notes"><div style="white-space:pre-wrap">${safe(p.summary || "Build the note from the shot list, accepted generations, review decisions and recorded work time.")}</div></div>
- ${heading("Decisions and receipts", "", "", "h2")}${p.notes.map((n) => '<div class="card"><b>' + safe(n.shot || "Edit") + "</b><p>" + safe(n.text) + "</p></div>").join("")}${p.events
+ ${heading("Review decisions", "", "", "h2")}${p.notes.map((n) => '<div class="card"><b>' + safe(n.shot || "Edit") + "</b><p>" + safe(n.text) + "</p></div>").join("")}${p.events
    .slice()
    .reverse()
    .map(
@@ -307,10 +336,93 @@ function notebook() {
    .join("")}`
   );
 }
+let releaseEditor;
+async function acquireEditor() {
+  if (!navigator.locks || releaseEditor) return;
+  await new Promise((resolve, reject) => {
+    navigator.locks
+      .request("takecraft-editor-v1", { ifAvailable: true }, (lock) => {
+        if (!lock) {
+          reject(
+            Error(
+              "The editor is open in another tab. Return to its creator page or close it to edit here.",
+            ),
+          );
+          return;
+        }
+        return new Promise((done) => {
+          releaseEditor = () => {
+            releaseEditor = null;
+            done();
+          };
+          resolve();
+        });
+      })
+      .catch(reject);
+  });
+}
+async function savedProjects() {
+  const keys = await allKeys("projects");
+  return (await Promise.all(keys.map((id) => get("projects", id))))
+    .filter(Boolean)
+    .sort((a, b) =>
+      (b.updated || b.created || "").localeCompare(
+        a.updated || a.created || "",
+      ),
+    );
+}
+async function home() {
+  releaseEditor?.();
+  onHome = true;
+  history.replaceState(null, "", "/");
+  const projects = await savedProjects();
+  const draft = readDraft();
+  if (isBlankProject(p)) {
+    draft.ratio ??= p.film.ratio;
+    draft.duration ??= p.film.duration;
+  }
+  root.innerHTML = creatorPage(projects, draft, safe);
+  const form = document.getElementById("create-film");
+  form.addEventListener("input", () => storeDraft(form));
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (handling) return;
+    handling = true;
+    const submit = form.querySelector('[type="submit"]');
+    submit.disabled = true;
+    try {
+      const data = new FormData(form);
+      const idea = String(data.get("brief")).trim();
+      if (!idea) {
+        document.getElementById("idea").focus();
+        throw Error("Write a film brief first.");
+      }
+      await acquireEditor();
+      if (!isBlankProject(p)) p = project(emptyFilm());
+      Object.assign(p.film, {
+        title: String(data.get("title")).trim() || "Untitled film",
+        brief: idea,
+        duration: Number(data.get("duration")),
+        ratio: data.get("ratio"),
+      });
+      event("Brief created", p.film.title);
+      await save();
+      storeDraft(null);
+      tabs("Workbench");
+    } catch (err) {
+      message(err.message);
+    } finally {
+      submit.disabled = false;
+      handling = false;
+    }
+  });
+  scrollTo(0, 0);
+}
 async function render() {
+  if (onHome) return home();
   if (!p) return;
   const token = ++renderPass;
-  root.innerHTML = `<aside class="side"><div class="logo"><span class="mark" aria-hidden="true">≋</span>Takecraft</div><div class="account">Film studio</div><nav>${titles.map((t, i) => `<button class="${tab === t ? "active" : ""}" data-action="tab" data-id="${t}"><span class="ico">${icons[i]}</span>${t}</button>`).join("")}</nav><div class="bottom"><a href="/moodboard">Director’s moodboard ↗</a><small>Saved on this device</small></div></aside><div class="workspace"><header class="top"><div class="crumb">Studio &nbsp;/&nbsp; <b>${safe(tab)}</b></div><div class="controls">${tab === "Workbench" ? btn("newproj", "New film", "small") : ""}${btn("brief", "Brief", "small")}${btn("projects", "Projects", "small")}${btn("connections", "Connections", "small")}</div></header><main class="shell"><div id="workstatus" role="status">${safe(busy)}</div>${[onWork, board, shotList, sound, notebook][titles.indexOf(tab)]()}</main></div>`;
+  root.innerHTML = `<aside class="side"><a class="studio-home" href="/" data-action="home" aria-label="Takecraft home">${brand}</a><div class="account">Film workspace</div><nav>${titles.map((t, i) => `<button class="${tab === t ? "active" : ""}" data-action="tab" data-id="${t}"><span class="ico" aria-hidden="true">${icons[i]}</span>${t}</button>`).join("")}</nav><div class="bottom"><a href="/moodboard">Example moodboard</a><small>Saved on this device</small></div></aside><div class="workspace"><header class="top"><div class="crumb">Studio &nbsp;/&nbsp; <b>${safe(tab)}</b></div><div class="controls">${btn("newproj", "Create film", "small")}${btn("brief", "Brief", "small")}${btn("projects", "Projects", "small")}${btn("connections", "Connections", "small")}</div></header><main class="shell"><div id="workstatus" role="status">${safe(busy)}</div>${[onWork, board, shotList, sound, notebook][titles.indexOf(tab)]()}</main></div>`;
   loadCore();
   await Promise.allSettled(
     [...root.querySelectorAll("[data-asset],[data-take],[data-track]")].map(
@@ -738,9 +850,10 @@ async function importProject(file) {
       (f.name === "project.json" || /^media\/[A-Za-z0-9-]+$/.test(f.name)),
   });
   const q = JSON.parse(strFromU8(items["project.json"]));
-  validateFilm(q.film);
+  q.film = readEditableFilm(q.film);
   for (const k of ["assets", "tracks", "takes", "events", "notes", "timers"])
     if (!Array.isArray(q[k])) throw Error("Incomplete project package.");
+  await acquireEditor();
   for (const a of [...q.assets, ...q.tracks, ...q.takes]) {
     delete a.path;
     if (!a.blob) continue;
@@ -795,6 +908,28 @@ function pinButton(a) {
     : "";
 }
 const actions = {
+  home,
+  prompts: () => {
+    const sections = p.film.shots.map((shot) => {
+      const refs = refList(shot);
+      return [
+        "## " + shot.id.toUpperCase() + " · " + shot.name,
+        "### Seedream color key",
+        stillPrompt(p.film, shot, refs),
+        "### Seedance take",
+        shotPrompt(p.film, shot, refs),
+        "### Review",
+        shot.check,
+        continuityCheck(shot),
+      ].join("\n\n");
+    });
+    saveFile(
+      dlName() + "-shot-prompts.md",
+      new Blob(["# " + p.film.title + "\n\n" + sections.join("\n\n")], {
+        type: "text/markdown",
+      }),
+    );
+  },
   pinboard: async (id) => {
     const a = [...p.assets, ...p.takes].find((item) => item.id === id);
     if (!a || !pinButton(a)) throw Error("Select a saved ByteDance result.");
@@ -899,14 +1034,19 @@ const actions = {
     render();
   },
   newproj: async () => {
-    p = project(emptyFilm());
-    await save();
     dialog.close();
-    tabs("Workbench");
-    brief();
+    await home();
+    document.getElementById("idea").focus({ preventScroll: true });
   },
   openproj: async (id) => {
-    p = await get("projects", id);
+    const selected = await get("projects", id);
+    if (isBlankProject(selected)) {
+      p = selected;
+      dialog.close();
+      return home();
+    }
+    await acquireEditor();
+    p = selected;
     await save();
     pick = p.film.shots[0]?.id || "s01";
     dialog.close();
@@ -1138,6 +1278,8 @@ const actions = {
   },
   select: async (id) => {
     const t = p.takes.find((t) => t.id === id);
+    if (["Revise", "Reject"].includes(t.humanDecision))
+      throw Error("Update the review before selecting this take.");
     p.selected[t.shot] = t.id;
     event("Take selected", t.shot + " · " + t.label, {
       shot: t.shot,
@@ -1205,21 +1347,53 @@ const actions = {
     );
     render();
   },
-  feedback: (id) =>
+  feedback: (id) => {
+    const t = p.takes.find((item) => item.id === id);
+    const shot = p.film.shots.find((item) => item.id === t.shot);
     modal(
-      "Review this take",
-      field(
-        "feedback",
-        "What happened, what changed, and what did that fix?",
-        "",
-        "area",
-      ) + btn("feedback-save", "Save review", "primary", id),
-    ),
+      "Review " + t.label,
+      "<p>" +
+        safe(shot.check) +
+        " " +
+        safe(continuityCheck(shot)) +
+        "</p>" +
+        '<label class="field">Editor decision<select id="decision">' +
+        ["Inspect", "Keep", "Revise", "Reject"]
+          .map(
+            (value) =>
+              `<option ${t.humanDecision === value ? "selected" : ""}>${value}</option>`,
+          )
+          .join("") +
+        "</select></label>" +
+        field(
+          "feedback",
+          "What did you see? Include the time of any defect.",
+          t.reviewReason || "",
+          "area",
+        ) +
+        btn("feedback-save", "Save review", "primary", id),
+    );
+  },
   "feedback-save": async (id) => {
-    const t = p.takes.find((t) => t.id === id);
-    if (!val("feedback").trim()) throw Error("Enter a review note.");
-    p.notes.push({ shot: t.shot, text: val("feedback"), take: id });
-    event("Take reviewed", val("feedback"), { shot: t.shot, take: id });
+    const t = p.takes.find((item) => item.id === id);
+    const reason = val("feedback").trim();
+    if (!reason) throw Error("Describe what you saw in the take.");
+    t.humanDecision = val("decision");
+    t.reviewReason = reason;
+    if (
+      ["Revise", "Reject"].includes(t.humanDecision) &&
+      p.selected[t.shot] === t.id
+    ) {
+      delete p.selected[t.shot];
+      if (p.pilot === t.shot) p.pilot = null;
+    }
+    const text = t.label + " · " + t.humanDecision + " · " + reason;
+    p.notes.push({ shot: t.shot, text, take: id });
+    event("Take reviewed", text, {
+      shot: t.shot,
+      take: id,
+      decision: t.humanDecision,
+    });
     await save();
     dialog.close();
     render();
@@ -1437,7 +1611,7 @@ const actions = {
       ),
     ),
   export: () => {
-    validateFilm(p.film);
+    validateCut(p.film);
     if (p.film.shots.some((s) => !sel(s.id)?.blob))
       throw Error("Each shot needs a selected local take before exporting.");
     modal(
@@ -1456,7 +1630,7 @@ const actions = {
     const endTitle = val("endtitle"),
       endLine = val("endline");
     dialog.close();
-    validateFilm(p.film);
+    validateCut(p.film);
     if (p.film.shots.some((s) => !sel(s.id)?.blob))
       throw Error("Each shot needs a selected local take before exporting.");
     const { exportCut } = await import("./render.js");
@@ -1482,7 +1656,11 @@ async function reviewTake(t, s) {
     );
   const out = await api("review", "OPENAI", {
     prompt:
-      (t.prompt || shotPrompt(p.film, s, refList(s))) + "\nCheck: " + s.check,
+      (t.prompt || shotPrompt(p.film, s, refList(s))) +
+      "\nCheck: " +
+      s.check +
+      "\n" +
+      continuityCheck(s),
     images: imgs,
   });
   t.review = out.verdict.toUpperCase() + " · " + out.text;
@@ -1494,8 +1672,14 @@ async function reviewTake(t, s) {
 }
 async function runShot(s, qa, fix) {
   let t =
-    p.takes.filter((t) => t.shot === s.id && (t.blob || pending(t))).at(-1) ||
-    (await submit(s));
+    p.takes
+      .filter(
+        (t) =>
+          t.shot === s.id &&
+          !["Revise", "Reject"].includes(t.humanDecision) &&
+          (t.blob || pending(t)),
+      )
+      .at(-1) || (await submit(s));
   if (!t.blob) await waitTake(t);
   if (!t.blob) throw Error(s.id + " needs attention (" + t.status + ").");
   if (qa) {
@@ -1606,6 +1790,7 @@ document.addEventListener("click", async (e) => {
   try {
     await fn(b.dataset.id);
   } catch (err) {
+    if (onHome) releaseEditor?.();
     message(err.message || String(err));
     if (paid.has(a)) {
       event("Request did not complete", String(err.message).slice(0, 360), {
@@ -1623,13 +1808,12 @@ document.addEventListener("click", async (e) => {
 async function init() {
   const id = await get("prefs", "active");
   p = id ? await get("projects", id) : null;
-  if (!p) {
-    p = await demo();
-    await save();
-  }
-  const target = new URLSearchParams(location.search).get("shot");
-  if (target) {
-    if (!p.huntEdition) {
+  const params = new URLSearchParams(location.search);
+  const target = params.get("shot");
+  if (target || params.get("example") === "ai-hunter") {
+    await acquireEditor();
+    onHome = false;
+    if (!p?.huntEdition) {
       const huntId = await get("prefs", "huntBoardProject");
       p = (huntId && (await get("projects", huntId))) || (await demo());
       await save();
@@ -1638,31 +1822,30 @@ async function init() {
       pick = target;
       tab = "Shot list";
     } else pick = p.film.shots[0]?.id || "s01";
-  } else pick = p.film.shots[0]?.id || "s01";
+  } else if (params.has("project")) {
+    const selected = await get("projects", params.get("project"));
+    if (selected) {
+      p = selected;
+      onHome = isBlankProject(selected);
+      if (!onHome) await acquireEditor();
+      pick = p.film.shots[0]?.id || "s01";
+    }
+  }
   await render();
 }
 async function start() {
   try {
     await init();
   } catch (e) {
+    if (e.message.includes("another tab")) {
+      await home();
+      message(e.message);
+      return;
+    }
     root.innerHTML =
       '<main class="shell"><h2>Studio could not open</h2><p>' +
       safe(e.message) +
       "</p></main>";
   }
 }
-if (navigator.locks) {
-  navigator.locks.request(
-    "takecraft-editor-v1",
-    { ifAvailable: true },
-    async (lock) => {
-      if (!lock) {
-        root.innerHTML =
-          '<main class="shell"><h2>Studio is open in another tab.</h2><p>Close that tab and refresh to continue editing here.</p></main>';
-        return;
-      }
-      await start();
-      await new Promise(() => {});
-    },
-  );
-} else start();
+start();

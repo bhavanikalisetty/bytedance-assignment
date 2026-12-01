@@ -3,9 +3,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   createBody,
+  emptyFilm,
+  readEditableFilm,
   shotPrompt,
   stillPrompt,
   validateFilm,
+  validateCut,
 } from "../src/film.js";
 const f = JSON.parse(
   readFileSync(new URL("../public/ai-hunter.json", import.meta.url)),
@@ -46,4 +49,22 @@ test("bad timeline totals, duplicate IDs and invalid shots are rejected", () => 
   assert.throws(() => validateFilm({ ...f, duration: 45 }));
   assert.throws(() => validateFilm({ ...f, shots: [f.shots[0], f.shots[0]] }));
   assert.throws(() => createBody({ ratio: "9:16", seconds: 0 }));
+});
+
+test("unfinished briefs and manually planned cuts can round-trip as editable projects", () => {
+  const brief = {
+    ...emptyFilm(),
+    title: "Last train",
+    brief: "A conductor hears an echo.",
+  };
+  assert.deepEqual(readEditableFilm(brief), brief);
+  const manual = { ...brief, shots: [f.shots[0]] };
+  assert.deepEqual(readEditableFilm(manual), manual);
+  const cut = { ...manual, duration: manual.shots[0].seconds };
+  assert.equal(validateCut(cut), cut);
+  assert.throws(() => validateCut(manual), /runtime/);
+  assert.throws(
+    () => readEditableFilm({ ...manual, ratio: "script" }),
+    /aspect ratio/,
+  );
 });

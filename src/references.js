@@ -3,9 +3,9 @@ export const sources = [
     title: "KPop Demon Hunters",
     studio: "Netflix · Sony Pictures Animation",
     id: "AzCAwdp1uIQ",
-    time: 78,
+    time: 0,
     focus: "Performance & crowd",
-    note: "Watch the plaza at 1:18. Fists tuck under a chin, three fans lean together, then the cut returns to the dancers. Give two dock spectators that same individuality.",
+    note: "The bathhouse confrontation breaks into a joke. After the plane fight, the hunters stop to eat. Give the noodle seller a small, precise action while the chase runs past.",
   },
   {
     title: "Blade Runner 2099",

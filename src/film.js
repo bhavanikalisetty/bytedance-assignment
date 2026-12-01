@@ -98,12 +98,20 @@ export function validateFilm(film) {
   for (const k of ["title", "brief", "look", "continuity", "sound"])
     if (typeof film?.[k] !== "string" || !film[k].trim())
       throw Error("Missing project field: " + k);
-  if (
-    !Array.isArray(film.shots) ||
-    !film.shots.length ||
-    film.shots.length > 24
-  )
-    throw Error("The project needs 1–24 shots.");
+  return validateCut(film);
+}
+
+export function validateCut(film) {
+  if (!film.shots?.length) throw Error("The project needs 1–24 shots.");
+  checkShots(film);
+  if (film.shots.reduce((n, s) => n + s.seconds, 0) !== film.duration)
+    throw Error("Shot lengths must add up to the requested runtime.");
+  return film;
+}
+
+function checkShots(film) {
+  if (!Array.isArray(film.shots) || film.shots.length > 24)
+    throw Error("The project can hold up to 24 shots.");
   if (!["9:16", "16:9", "1:1", "3:4", "4:3"].includes(film.ratio))
     throw Error("Invalid aspect ratio.");
   const ids = new Set();
@@ -117,7 +125,20 @@ export function validateFilm(film) {
     if (!Number.isInteger(s.seconds) || s.seconds < 1 || s.seconds > 30)
       throw Error("Invalid duration in " + s.id);
   }
-  if (film.shots.reduce((n, s) => n + s.seconds, 0) !== film.duration)
-    throw Error("Shot lengths must add up to the requested runtime.");
+}
+
+// A saved project can contain a brief, a partially planned cut, or a finished film.
+export function readEditableFilm(source) {
+  if (
+    typeof source?.title !== "string" ||
+    typeof source.brief !== "string" ||
+    !Array.isArray(source.shots) ||
+    !Number.isInteger(source.duration) ||
+    source.duration < 1 ||
+    source.duration > (source.shots.length ? 720 : 180)
+  )
+    throw Error("Invalid film brief in this package.");
+  const film = { ...emptyFilm(), ...source };
+  checkShots(film);
   return film;
 }

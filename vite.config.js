@@ -1,4 +1,5 @@
 import { defineConfig, loadEnv } from "vite";
+import { existsSync } from "node:fs";
 import handler from "./api/studio.js";
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "STUDIO_");
@@ -9,6 +10,20 @@ export default defineConfig(({ mode }) => {
   }))
     if (!process.env[k]) process.env[k] = v;
   return {
+    define: {
+      __PUBLIC_FILM_FILES__: JSON.stringify(
+        [
+          "iri.webp",
+          "harbor.webp",
+          "relay.webp",
+          "ai-hunter.mp4",
+          "treatment.pdf",
+          "making-of.pdf",
+        ].filter((name) =>
+          existsSync(new URL("./public/film/" + name, import.meta.url)),
+        ),
+      ),
+    },
     build: {
       rollupOptions: {
         input: { studio: "index.html", moodboard: "moodboard.html" },
@@ -20,7 +35,7 @@ export default defineConfig(({ mode }) => {
         name: "local-studio-api",
         configureServer(server) {
           server.middlewares.use((req, res, next) => {
-            if (/^\/moodboard\/?(?:\?|$)/.test(req.url))
+            if (/^\/mo(?:o)?dboard\/?(?:\?|$)/.test(req.url))
               req.url = "/moodboard.html";
             next();
           });

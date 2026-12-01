@@ -21,6 +21,10 @@
     {
       "source": "/moodboard",
       "destination": "/moodboard.html"
+    },
+    {
+      "source": "/modboard",
+      "destination": "/moodboard.html"
     }
   ]
 }
