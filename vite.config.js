@@ -31,7 +31,7 @@ export default defineConfig(({ mode }) => {
     },
     build: {
       rollupOptions: {
-        input: { studio: "index.html", moodboard: "moodboard.html" },
+        input: { studio: "index.html", moodboard: "moodboard.html", makingOf: "making-of.html" },
       },
     },
     optimizeDeps: { exclude: ["@ffmpeg/ffmpeg", "@ffmpeg/util"] },
@@ -42,6 +42,8 @@ export default defineConfig(({ mode }) => {
           server.middlewares.use((req, res, next) => {
             if (/^\/mo(?:o)?dboard\/?(?:\?|$)/.test(req.url))
               req.url = "/moodboard.html";
+            else if (/^\/making-of\/?(?:\?|$)/.test(req.url))
+              req.url = "/making-of.html";
             next();
           });
           server.middlewares.use("/api/studio", async (req, res) => {

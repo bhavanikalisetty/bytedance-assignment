@@ -2,7 +2,7 @@
 
 [Open the studio](https://bytedance-assignment-bhavani.vercel.app) · [Director’s moodboard](https://bytedance-assignment-bhavani.vercel.app/moodboard)
 
-Takecraft opens on a film brief. The AI Hunter moodboard contains the 35-second game teaser, the supplied visual references, the opening comparison, the generation prompts and the recording walkthrough. [Open the AI Hunter shot list](https://bytedance-assignment-bhavani.vercel.app/?example=pier-nine) to make an editable copy with selected continuity frames in your browser.
+Takecraft opens on a film brief. The [moodboard](https://bytedance-assignment-bhavani.vercel.app/moodboard) contains the 35-second trailer, treatment and original references. The [making-of](https://bytedance-assignment-bhavani.vercel.app/making-of) covers the opening tests, three shot repairs, sound mix and production log. [Open the AI Hunter shot list](https://bytedance-assignment-bhavani.vercel.app/?example=pier-nine) to make an editable copy with selected continuity frames in your browser.
 
 ## Run locally
 

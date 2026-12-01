@@ -23,6 +23,10 @@
       "destination": "/moodboard.html"
     },
     {
+      "source": "/making-of",
+      "destination": "/making-of.html"
+    },
+    {
       "source": "/modboard",
       "destination": "/moodboard.html"
     },
