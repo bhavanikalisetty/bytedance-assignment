@@ -1,0 +1,46 @@
+import { defineConfig, loadEnv } from "vite";
+import handler from "./api/studio.js";
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), "STUDIO_");
+  for (const [k, v] of Object.entries({
+    ...env,
+    ...loadEnv(mode, process.cwd(), "DIRECTOR_"),
+    ...loadEnv(mode, process.cwd(), "SEEDREAM_"),
+  }))
+    if (!process.env[k]) process.env[k] = v;
+  return {
+    build:{rollupOptions:{input:{studio:"index.html",moodboard:"moodboard.html"}}},
+    optimizeDeps: { exclude: ["@ffmpeg/ffmpeg", "@ffmpeg/util"] },
+    plugins: [
+      {
+        name: "local-studio-api",
+        configureServer(server) {
+          server.middlewares.use((req,res,next)=>{if(/^\/moodboard\/?(?:\?|$)/.test(req.url))req.url="/moodboard.html";next()});
+          server.middlewares.use("/api/studio", async (req, res) => {
+            res.status = (n) => ((res.statusCode = n), res);
+            res.json = (x) => {
+              res.setHeader("Content-Type", "application/json");
+              res.end(JSON.stringify(x));
+            };
+            try {
+              let bytes = 0;
+              const chunks = [];
+              for await (const chunk of req) {
+                bytes += chunk.length;
+                if (bytes > 4100000)
+                  return res
+                    .status(413)
+                    .json({ error: "Input references exceed 4 MB." });
+                chunks.push(chunk);
+              }
+              req.body = JSON.parse(Buffer.concat(chunks).toString() || "{}");
+              await handler(req, res);
+            } catch {
+              res.status(400).json({ error: "Invalid request body." });
+            }
+          });
+        },
+      },
+    ],
+  };
+});

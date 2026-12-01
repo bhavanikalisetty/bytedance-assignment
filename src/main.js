@@ -1,0 +1,1527 @@
+import "./style.css";
+import "./art-direction.css";
+import {loadCore} from "./load-core.js";
+import {
+  emptyFilm,
+  shotPrompt,
+  stillPrompt,
+  validateFilm,
+  videoModel,
+  shotFields,
+} from "./film.js";
+import {
+  get,
+  put,
+  allKeys,
+  uid,
+  assetBlob,
+  saveBlob,
+  src,
+  smallImage,
+  saveFile,
+  frameAt,
+  videoInfo,
+  sha,
+} from "./media.js";
+const root = document.querySelector("#app"),
+  dialog = document.querySelector("#modal");
+let p,
+  tab = "Workbench",
+  pick = "s01",
+  busy = "",
+  toastTimer,
+  activeRun = false,
+  renderPass = 0;
+const creds = { ARK: "", OPENAI: "", ELEVEN: "", code: "" };
+const titles = ["Workbench", "Mood board", "Shot list", "Sound", "Notebook"];
+const icons = ["▦", "▧", "▤", "♩", "≡"];
+const safe = (x) =>
+  String(x ?? "").replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ],
+  );
+const attr = safe;
+const btn = (action, text, cls = "", id = "") =>
+  `<button type="button" data-action="${action}" data-id="${attr(id)}" class="${cls}">${safe(text)}</button>`;
+const field = (id, label, value = "", type = "text") =>
+  `<label class="field">${safe(label)}${type === "area" ? `<textarea id="${id}">${safe(value)}</textarea>` : `<input id="${id}" type="${type}" value="${attr(value)}" autocomplete="off">`}</label>`;
+const val = (id) => document.getElementById(id)?.value || "";
+const getShot = () =>
+  p.film.shots.find((s) => s.id === pick) || p.film.shots[0];
+const sel = (id) => p.takes.find((t) => t.id === p.selected[id]);
+const goodURL = (x) => {
+  try {
+    return new URL(x).protocol === "https:";
+  } catch {
+    return false;
+  }
+};
+const dlName = () =>
+  p.film.title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "") || "film";
+function message(s) {
+  clearTimeout(toastTimer);
+  document.querySelector("#toast").textContent = s;
+  toastTimer = setTimeout(
+    () => (document.querySelector("#toast").textContent = ""),
+    7000,
+  );
+}
+function modal(title, html) {
+  document.querySelector("#dialog-body").innerHTML =
+    "<h2>" + safe(title) + "</h2>" + html;
+  if (!dialog.open) dialog.showModal();
+}
+function setBusy(s) {
+  busy = s;
+  const el = document.querySelector("#workstatus");
+  if (el) el.textContent = s;
+}
+function event(kind, detail, extra = {}) {
+  p.events.push({ time: new Date().toISOString(), kind, detail, ...extra });
+}
+const save = async () => {
+  await put("projects", p.id, p);
+  await put("prefs", "active", p.id);
+  if(p.huntEdition) await put("prefs","huntBoardProject",p.id);
+};
+function project(film) {
+  return {
+    id: uid(),
+    created: new Date().toISOString(),
+    film,
+    assets: [],
+    tracks: [],
+    takes: [],
+    events: [],
+    selected: {},
+    notes: [],
+    shotFrames: {},
+    timers: [],
+    pilot: null,
+    summary: "",
+    nativeAudio: false,
+  };
+}
+async function demo() {
+  const r = await fetch("/ai-hunter.json");
+  if (!r.ok) throw Error("Example project is unavailable.");
+  const q = project(validateFilm(await r.json()));
+  q.huntEdition = true;
+  return q;
+}
+function tabs(to) {
+  tab = to;
+  render();
+  scrollTo({ top: 0, behavior: "instant" });
+}
+function coverImage(a, cls = "", alt = "") {
+  return a
+    ? `<img class="${cls}" data-asset="${attr(a.id)}" alt="${attr(alt || a.name)}">`
+    : "";
+}
+const usableRef = a => !!a.usable && (!p.huntEdition || ["Seedream","Seedance"].includes(a.provider));
+const refList = (s) =>
+  s?.refs
+    ?.map((id) => p.assets.find((a) => a.id === id && usableRef(a)))
+    .filter(Boolean) || [];
+function cover() {
+  return p.assets.filter((a) => a.kind === "image").slice(0, 3);
+}
+function shotTimes(id) {
+  let n = 0;
+  for (const s of p.film.shots) {
+    if (s.id === id) return n;
+    n += s.seconds;
+  }
+  return n;
+}
+function hero() {
+  const f=p.film, images=cover();
+  const visual=p.huntEdition ? '<div class="core-stage"><core-view></core-view><div class="core-legend"><span>QUEST DRUM · MATERIAL STUDY</span><span>DRAG TO TURN</span></div></div>' : images.length ? '<div class="cover">'+images.map(a=>coverImage(a)).join("")+'</div>' : '';
+  return `<section class="hero"><div class="hero-copy"><div class="eyebrow">${safe(f.ratio)} &nbsp; / &nbsp; ${f.duration} SEC &nbsp; / &nbsp; ${f.shots.length} SHOTS</div><h1>${safe(f.title)}</h1><div class="mission">${safe(f.mission)}</div><p>${safe(p.huntEdition?"Iri rides. Moss catches. Fen takes the wheel. You control whoever holds the core as three hunters fight the machine that remembers every run.":f.brief)}</p><div class="controls">${p.huntEdition?btn("shot","Open pilot shot","lime",f.preferredPilot||"s04")+'<a href="/moodboard" class="btn text-button">View moodboard ↗</a>':btn("brief","Edit film brief","lime")}</div></div>${visual}</section>`;
+}
+function heading(title, sub = "", actions = "", h = "h1") {
+  return `<div class="headrow"><div><${h}>${safe(title)}</${h}>${sub ? '<p class="muted">' + safe(sub) + "</p>" : ""}</div><div class="controls">${actions}</div></div>`;
+}
+function onWork() {
+  const f = p.film;
+  return (
+    hero() +
+    heading(
+      "Production board",
+      "",
+      btn("plan", "Plan from brief", "small") +
+        btn("tab", "View all shots", "small", "Shot list"),
+      "h2",
+    ) +
+    (f.shots.length ? '<div class="cutlist">'+f.shots.map(sh=>`<button class="cutrow" data-action="shot" data-id="${attr(sh.id)}"><span class="cut-id">${safe(sh.id.toUpperCase())}</span><span class="cut-time">${shotTimes(sh.id)}–${shotTimes(sh.id)+sh.seconds}s</span><b>${safe(sh.name)}</b><small>${sel(sh.id)?"Take selected":sh.id===f.preferredPilot?"Pilot study":"Shot direction"} ›</small></button>`).join("")+'</div>' : '<div class="slot">Add a brief and plan your first sequence.</div>')
+  );
+}
+function board() {
+  const f = p.film;
+  return (
+    `<div class="printonly">${safe(f.title)} · ${safe(f.mission)}</div>` +
+    heading(
+      "Mood board",
+      f.mission,
+      btn("image", "Add references", "primary") +
+        btn("copy", "Draft treatment") +
+        btn("print", "Print / PDF") +
+        (p.huntEdition ? '<a class="btn" href="/moodboard">View director’s board ↗</a>'+([...p.assets,...p.takes].some(a=>a.boardPin)?btn('boardrelease','Export board selections','small'):'') : ""),
+    ) +
+    `<div class="boardimgs">${p.assets.map((a) => `<figure>${coverImage(a)}<figcaption><b>${safe(a.name)}</b> · ${a.usable ? "Production reference" : "Inspiration only"}<br>${safe(a.note)} <button class="quiet small noprint" data-action="asset-edit" data-id="${a.id}">Edit</button> ${pinButton(a)}</figcaption></figure>`).join("")}</div>
+  <div class="palette">${(f.palette || [])
+    .filter((c) => /^#[0-9a-f]{6}$/i.test(c.hex))
+    .map(
+      (c) =>
+        `<div class="swatch" style="background:${c.hex}"><span>${safe(c.name)}</span></div>`,
+    )
+    .join("")}</div>
+  <div class="grid two"><article class="card notes"><h3>Treatment</h3><p>${safe(f.treatment || f.brief || "Add the story in Edit brief.")}</p><h3>Look</h3><p>${safe(f.look)}</p><h3>Sound</h3><p>${safe(f.sound)}</p>${btn("brief", "Edit brief", "small noprint")}</article><article class="card notes"><h3>Cast & continuity</h3><p>${safe(f.continuity)}</p>${(f.cast || []).map((c) => "<p><b>" + safe(c.name) + "</b> · " + safe(c.detail) + "</p>").join("")}<h3>References</h3>${(f.references || []).map((r) => "<p>" + (goodURL(r.thumbnail) ? '<img class="check-thumb" loading="lazy" referrerpolicy="no-referrer" src="' + attr(r.thumbnail) + '" alt="Visual reference">' : "") + safe(r.note) + " " + (goodURL(r.url) ? '<a target="_blank" rel="noreferrer" href="' + attr(r.url) + '">' + safe(r.title) + "</a>" : safe(r.title)) + "</p>").join("")}</article></div>`
+  );
+}
+function shotList() {
+  const f = p.film,
+    s = getShot();
+  if (!s)
+    return heading(
+      "Shot list",
+      "Plan a sequence from your brief or add the first shot.",
+      btn("addshot", "Add shot", "primary") + btn("plan", "Plan from brief"),
+    );
+  const ts = p.takes.filter((t) => t.shot === s.id);
+  return (
+    heading(
+      "Shot list",
+      f.title,
+      btn("addshot", "Add shot", "small") +
+        btn("batch", "Generate remaining", "primary") +
+        btn("export", "Export MP4"),
+    ) +
+    `
+  <div class="editor"><nav class="shotnav">${f.shots.map((sh) => btn("shot", sh.id.toUpperCase() + "   " + sh.name, sh.id === s.id ? "on" : "", sh.id)).join("")}</nav><article class="card">
+  <div class="linebar"><span class="tag">${s.id}</span><span class="time">${shotTimes(s.id)}–${shotTimes(s.id) + s.seconds}s</span>${p.pilot === s.id ? '<span class="tag">Pilot approved</span>' : ""}</div>
+  ${heading(s.name, "", btn("editshot", "Edit directions", "small"), "h2")}<p>${safe(s.action)}</p><p class="desc"><strong>Camera</strong> · ${safe(s.camera)}</p>
+  <p class="desc"><strong>Sound</strong> · ${safe(s.sound)}</p><details><summary>Model prompt and references</summary><pre>${safe(shotPrompt(f, s, refList(s)))}</pre><div class="controls">${btn("editshot", "Assign references", "small")}${btn("still", "Generate Seedream key", "small")}</div></details>
+  <div class="box"><b>Continuity check</b> · ${safe(s.check)}<br><b>If the take misses</b> · ${safe(s.repair)}</div>
+  <div class="headrow"><h2>Takes</h2><div class="controls">${btn("importtake", "Import take", "small")}${btn("generate", "Generate take", "primary")}</div></div>
+  ${
+    ts.length
+      ? ts
+          .slice()
+          .reverse()
+          .map(
+            (t) =>
+              `<div class="card"><div class="row"><b>${safe(t.label)}</b><span class="tag">${safe(t.status)}</span></div>${t.blob ? `<video class="take-video" controls preload="metadata" data-take="${t.id}"></video><div class="controls">${btn("select", p.selected[s.id] === t.id ? "Selected" : "Select take", "small", t.id)}${btn("capture", "Use frame as reference", "small", t.id)}${btn("vision", "Review frames", "small", t.id)}${btn("trim", "Set in point", "small", t.id)}${pinButton(t)}</div>` : t.providerId ? btn("poll", "Check / save result", "small", t.id) : ""} ${t.problem ? "<p>" + safe(t.problem) + "</p>" : ""}${t.review ? "<p>" + safe(t.review) + "</p>" : ""}${btn("feedback", "Record review", "quiet small", t.id)}</div>`,
+          )
+          .join("")
+      : '<div class="slot">No takes yet. Generate the pilot or import an existing clip.</div>'
+  }
+  ${sel(s.id) ? btn("pilot", "Approve pilot for batch", "small") : ""}</article></div>`
+  );
+}
+function sound() {
+  const cues=p.film.shots.map(sh=>`<div class="row"><span class="time">${shotTimes(sh.id)}s</span><div><b>${safe(sh.name)}</b><p>${safe(sh.sound)}</p></div></div>`).join("");
+  return (
+    heading(
+      "Sound",
+      p.film.sound,
+      btn("track", "Import audio", "primary") + btn("voice", "Generate voice") + btn("foley","Generate effect"),
+    ) +
+    `<div class="grid two">${p.tracks.map((t) => `<article class="card"><span class="time">${safe(t.kind)} · ${t.offset || 0} s</span><h3>${safe(t.name)}</h3><audio controls data-track="${attr(t.id)}"></audio><div class="controls">${btn("trackedit", "Timing & level", "small", t.id)}${btn("toggletrack", t.enabled === false ? "Enable" : "Mute", "small", t.id)}</div></article>`).join("")}</div><div class="box" style="margin-top:16px">Import your own Suno export, score, or foley. A full mix replaces take audio. Overlays are added at their timeline offset.</div><h2 style="margin-top:25px">Cue sheet</h2>${cues}`
+  );
+}
+function notebook() {
+  const gens = p.events.filter((e) => e.kind === "Generation accepted");
+  return (
+    heading(
+      "Production notebook",
+      p.film.title,
+              btn("note", "Add decision", "primary") +
+        btn(
+          "timer",
+          p.timers.at(-1)?.end == null && p.timers.length
+            ? "Stop work timer"
+            : "Start work timer",
+        ) +
+        btn("print", "Print / PDF") +
+        btn("downloadlog", "Export log"),
+    ) +
+    `<div class="grid two"><div class="card"><span class="time">Accepted generations</span><h2>${gens.length}</h2><p>${
+      Object.entries(
+        gens.reduce(
+          (n, e) => (
+            (n[e.provider || "Other"] = (n[e.provider || "Other"] || 0) + 1),
+            n
+          ),
+          {},
+        ),
+      )
+        .map(([k, v]) => safe(k) + " " + v)
+        .join(" · ") || "No accepted provider calls recorded."
+    }</p></div><div class="card"><span class="time">Recorded work time</span><h2>${Math.round(p.timers.reduce((n, i) => n + (new Date(i.end || Date.now()) - new Date(i.start)), 0) / 60000)} min</h2><p>${p.timers.at(-1)?.end == null && p.timers.length ? "Timer running" : "From recorded work sessions"}</p></div></div>
+ ${heading("Making-of", "", btn("making", "Build note", "small") + btn("polish", "Draft narration", "small") + btn("makingdl", "Download note", "small"), "h2")}<div class="card notes"><div style="white-space:pre-wrap">${safe(p.summary || "Build the note from the shot list, accepted generations, review decisions and recorded work time.")}</div></div>
+ ${heading("Decisions and receipts", "", "", "h2")}${p.notes.map((n) => '<div class="card"><b>' + safe(n.shot || "Edit") + "</b><p>" + safe(n.text) + "</p></div>").join("")}${p.events
+   .slice()
+   .reverse()
+   .map(
+     (e) =>
+       `<div class="log"><span class="time">${safe(new Date(e.time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))}</span><div><b>${safe(e.kind)}</b><p class="desc">${safe(e.detail)}</p>${e.prompt ? "<details><summary>Request snapshot</summary><pre>" + safe(JSON.stringify({ prompt: e.prompt, model: e.model, controls: e.controls, referenceIds: e.refs }, null, 2)) + "</pre></details>" : ""}</div></div>`,
+   )
+   .join("")}`
+  );
+}
+async function render() {
+  if (!p) return;
+  const token = ++renderPass;
+  root.innerHTML = `<aside class="side"><div class="logo"><span class="mark" aria-hidden="true">≋</span>Takecraft</div><div class="account">Film studio</div><nav>${titles.map((t, i) => `<button class="${tab === t ? "active" : ""}" data-action="tab" data-id="${t}"><span class="ico">${icons[i]}</span>${t}</button>`).join("")}</nav><div class="bottom"><a href="/moodboard">Director’s moodboard ↗</a><small>Saved on this device</small></div></aside><div class="workspace"><header class="top"><div class="crumb">Studio &nbsp;/&nbsp; <b>${safe(tab)}</b></div><div class="controls">${btn("brief","Brief","small")}${btn("projects", "Projects", "small")}${btn("connections", "Connections", "small")}</div></header><main class="shell"><div id="workstatus" role="status">${safe(busy)}</div>${[onWork, board, shotList, sound, notebook][titles.indexOf(tab)]()}</main></div>`;
+  loadCore();
+  await Promise.allSettled(
+    [...root.querySelectorAll("[data-asset],[data-take],[data-track]")].map(
+      async (el) => {
+        const a = el.dataset.asset
+          ? p.assets.find((x) => x.id === el.dataset.asset)
+          : el.dataset.track
+            ? p.tracks.find((x) => x.id === el.dataset.track)
+            : p.takes.find((x) => x.id === el.dataset.take);
+        const url = await src(a);
+        if (renderPass === token) el.src = url;
+      },
+    ),
+  );
+}
+function settings() {
+  modal(
+    "Connections",
+    `<p>Keys stay in this tab’s memory and go to the studio server only for the provider you choose. Use your own account or the host’s access code.</p>${field("ark", "BytePlus ModelArk key", creds.ARK, "password")}${field("openai", "OpenAI API key", creds.OPENAI, "password")}${field("eleven", "ElevenLabs API key", creds.ELEVEN, "password")}${field("code", "Private studio access code", creds.code, "password")}${btn("keys-save", "Use connections", "primary")}`,
+  );
+}
+async function api(op, provider, data = {}) {
+  if (!creds[provider] && !creds.code) {
+    settings();
+    throw Error("Add a connection, then repeat the action.");
+  }
+  const request = JSON.stringify({ op, ...data });
+  if (new Blob([request]).size > 4000000)
+    throw Error(
+      "The reference set exceeds 4 MB. Use fewer images for this shot.",
+    );
+  const res = await fetch("/api/studio", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-provider-key": creds[provider] || "",
+      "x-studio-code": creds.code || "",
+    },
+    body: request,
+  });
+  const x = await res.json().catch(() => ({
+    error: "Studio server unavailable (HTTP " + res.status + ").",
+  }));
+  if (!res.ok || x.error) throw Error(x.error || "Request failed");
+  return x;
+}
+const picker = (accept, multiple = false) =>
+  new Promise((ok) => {
+    const e = document.createElement("input");
+    e.type = "file";
+    e.accept = accept;
+    e.multiple = multiple;
+    e.onchange = () => ok([...e.files]);
+    e.oncancel = () => ok([]);
+    e.click();
+  });
+function brief() {
+  const f = p.film;
+  modal(
+    "Film brief",
+    field("ft", "Film title", f.title) +
+      field("fm", "Mission or subtitle", f.mission) +
+      field("fb", "What happens in the film?", f.brief, "area") +
+      `<div class="grid two">${field("fd", "Runtime in seconds", f.duration, "number")}<label class="field">Aspect ratio<select id="fr">${["9:16", "16:9", "1:1", "3:4", "4:3"].map((r) => "<option " + (f.ratio === r ? "selected" : "") + ">" + r + "</option>").join("")}</select></label></div>` +
+      field("fl", "Look for the image and video models", f.look, "area") +
+      field("fc", "Continuity rules for all shots", f.continuity, "area") +
+      field("fs", "Score and sound", f.sound, "area") +
+      field("ftx", "Treatment for people", f.treatment, "area") +
+      field(
+        "fws",
+        "Writing preferences for the treatment and notebook",
+        f.writingStyle,
+        "area",
+      ) +
+      btn("brief-save", "Save brief", "primary"),
+  );
+}
+function shotForm(s, isNew = false) {
+  const names = {
+    name: "Shot name",
+    anchor: "Opening frame",
+    action: "Action and order of movement",
+    camera: "Camera position and movement",
+    exit: "End pose / next cut",
+    sound: "Sound cue",
+    check: "What must be visible?",
+    repair: "Repair direction if the take misses",
+  };
+  modal(
+    isNew ? "Add a shot" : "Shot directions",
+    shotFields
+      .map((k) =>
+        field("sh-" + k, names[k], s[k] || "", k === "name" ? "text" : "area"),
+      )
+      .join("") +
+      field("sh-time", "Cut length in seconds", s.seconds || 4, "number") +
+      ('<label class="field">Carry a frame from an earlier take<select id="dependency"><option value="">Independent shot</option>' +
+        p.film.shots
+          .filter((sh) => sh.id < s.id)
+          .map(
+            (sh) =>
+              '<option value="' +
+              sh.id +
+              '" ' +
+              (s.dependsOn === sh.id ? "selected" : "") +
+              ">" +
+              safe(sh.id + " · " + sh.name) +
+              "</option>",
+          )
+          .join("") +
+        "</select></label>") +
+      "<h3>Production references</h3>" +
+      p.assets
+        .filter(usableRef)
+        .map(
+          (a) =>
+            `<label class="check"><input type="checkbox" name="sref" value="${attr(a.id)}" ${s.refs?.includes(a.id) ? "checked" : ""}>${safe(a.name)}</label>`,
+        )
+        .join("") +
+      btn(isNew ? "shot-add-save" : "shot-save", "Save shot", "primary", s.id),
+  );
+}
+async function remoteMedia(url) {
+  if (!goodURL(url)) throw Error("Provider did not return a valid media URL.");
+  const r = await fetch(url, {
+    credentials: "omit",
+    referrerPolicy: "no-referrer",
+  });
+  if (!r.ok) throw Error("Media download failed (HTTP " + r.status + ").");
+  return r.blob();
+}
+async function refData(s) {
+  const refs = refList(s).slice(0, 5);
+  return {
+    refs,
+    images: await Promise.all(
+      refs.map(async (a) => smallImage(await assetBlob(a))),
+    ),
+  };
+}
+async function poll(t) {
+  const x = await api("status", "ARK", { id: t.providerId });
+  t.status = x.status || "unknown";
+  if (x.status === "succeeded" && !t.blob) {
+    try {
+      const file = await remoteMedia(x.url);
+      if (!file.size) throw Error("Empty response");
+      t.blob = await saveBlob(file);
+      t.sha256 = await sha(file);
+      t.status = "saved";
+      delete t.remote;
+      t.problem = "";
+      event("Take saved", t.shot + " · " + t.label, {
+        shot: t.shot,
+        take: t.id,
+        sha256: t.sha256,
+      });
+    } catch {
+      t.status = "download needed";
+      t.problem =
+        "The provider finished the take. Use Download from provider, then attach that file to this take.";
+      if (x.url) temporaryLinks.set(t.id, x.url);
+    }
+  } else if (
+    ["failed", "expired", "cancelled", "canceled"].includes(t.status)
+  ) {
+    t.problem = x.reason || "The provider could not finish this take.";
+  }
+  await save();
+  return t;
+}
+const temporaryLinks = new Map();
+async function submit(s, mode = "refs") {
+  const { refs, images } =
+    mode === "text" ? { refs: [], images: [] } : await refData(s);
+  if (mode === "refs" && s.dependsOn) {
+    const parent = sel(s.dependsOn);
+    if (!parent?.blob)
+      throw Error("Select a take for " + s.dependsOn + " before " + s.id + ".");
+    if(p.huntEdition && !parent.providerId && parent.provider!=="Seedance")throw Error("Select a Seedance take for continuity in AI Hunter.");
+    const old = p.assets.find(
+      (a) => a.parentTake === parent.id && a.parentIn === (parent.inPoint || 0),
+    );
+    let a = old;
+    if (!a) {
+      const prev = p.film.shots.find((q) => q.id === s.dependsOn);
+      const v = await videoInfo(await src(parent));
+      const b = await frameAt(v, (parent.inPoint || 0) + prev.seconds - 0.1);
+      a = {
+        id: uid(),
+        name: "Continuity from " + prev.id,
+        note: "End of the selected cut. Preserve identity and prop geometry.",
+        source: "Selected take", provider:parent.providerId || parent.provider==="Seedance" ? "Seedance":"",
+        kind: "image",
+        usable: true,
+        parentTake: parent.id,
+        parentIn: parent.inPoint || 0,
+        blob: await saveBlob(b),
+        sha256: await sha(b),
+      };
+      p.assets.push(a);
+      await save();
+    }
+    if (refs.length === 5) {
+      refs.pop();
+      images.pop();
+    }
+    refs.push(a);
+    images.push(await smallImage(await assetBlob(a)));
+  }
+  if (mode === "first" && refs.length !== 1)
+    throw Error("Assign one exact opening frame for first-frame mode.");
+  const text = shotPrompt(p.film, s, refs),
+    controls = {
+      ratio: mode === "first" ? "adaptive" : p.film.ratio,
+      cutSeconds: s.seconds,
+      requestSeconds: Math.max(4, s.seconds),
+      resolution: "1080p",
+      mode,
+      nativeAudio: p.nativeAudio,
+    };
+  const x = await api("create", "ARK", {
+    prompt: text,
+    ratio: p.film.ratio,
+    seconds: s.seconds,
+    images,
+    first: mode === "first",
+    audio: p.nativeAudio,
+  });
+  const t = {
+    id: uid(),
+    providerId: x.id,
+    shot: s.id,
+    label: "Take " + (1 + p.takes.filter((t) => t.shot === s.id).length),
+    status: "queued",
+    inPoint: 0,
+    prompt: text,
+    controls,
+    created: new Date().toISOString(),
+  };
+  p.takes.push(t);
+  event("Generation accepted", s.id + " · " + t.label, {
+    provider: "Seedance",
+    model: x.model,
+    shot: s.id,
+    take: t.id,
+    providerId: x.id,
+    prompt: text,
+    controls,
+    refs: refs.map((a) => ({
+      id: a.id,
+      name: a.name,
+      note: a.note,
+      sha256: a.sha256 || "",
+    })),
+  });
+  await save();
+  return t;
+}
+const pending = (t) =>
+  [
+    "queued",
+    "running",
+    "pending",
+    "processing",
+    "succeeded",
+    "download needed",
+  ].includes(t.status) && !!t.providerId;
+async function waitTake(t) {
+  for (let i = 0; i < 120; i++) {
+    if (!activeRun && i > 0) return t;
+    await new Promise((r) => setTimeout(r, i ? 5000 : 1200));
+    await poll(t);
+    setBusy(t.shot + " · " + t.status);
+    if (!pending(t) || t.status === "download needed") return t;
+  }
+  return t;
+}
+async function generateStill() {
+  const s = getShot(),
+    { refs, images } = await refData(s);
+  const prompt = stillPrompt(p.film, s, refs);
+  const x = await api("still", "ARK", { prompt, images, ratio: p.film.ratio });
+  event("Generation accepted", s.id + " color key", {
+    shot: s.id,
+    provider: "Seedream",
+    model: x.model,
+    prompt,
+    refs: refs.map((r) => r.id),
+  });
+  await save();
+  try {
+    const b = await remoteMedia(x.url);
+    const id = uid();
+    p.assets.push({
+      id,
+      blob: await saveBlob(b),
+      kind: "image",
+      usable: false,
+      shot:s.id, provider:"Seedream",
+      name: s.name + " · key",
+      note: s.anchor,
+      source: "Seedream",
+      sha256: await sha(b),
+    });
+    await save();
+    message("Color key saved to Mood board. Assign it in Edit directions.");
+  } catch {
+    modal(
+      "Save color key",
+      '<p>The provider finished the image. Download and add it to the mood board.</p><a class="btn" rel="noreferrer" target="_blank" href="' +
+        attr(x.url) +
+        '">Open generated image</a>',
+    );
+  }
+}
+async function makeTrack(blob, name, kind = "overlay", offset = 0) {
+  p.tracks.push({
+    id: uid(),
+    blob: await saveBlob(blob),
+    name,
+    kind,
+    offset,
+    gain: 1,
+    enabled: true,
+  });
+  await save();
+}
+function buildNote() {
+  const f = p.film,
+    notes = p.notes.map((n) => [n.shot, n.text].filter(Boolean).join(" · "));
+  const accepted = p.events.filter((e) => e.kind === "Generation accepted");
+  const counts =
+    Object.entries(
+      accepted.reduce(
+        (v, e) => (
+          (v[e.provider || "Other"] = (v[e.provider || "Other"] || 0) + 1),
+          v
+        ),
+        {},
+      ),
+    )
+      .map(([k, n]) => k + " " + n)
+      .join(", ") || "0";
+  const mins = Math.round(
+    p.timers.reduce(
+      (n, t) => n + (new Date(t.end || Date.now()) - new Date(t.start)),
+      0,
+    ) / 60000,
+  );
+  const chosen = f.shots
+    .map((s) => {
+      const t = sel(s.id);
+      return t
+        ? s.name +
+            " — " +
+            t.label +
+            " (" +
+            (t.providerId ? "Seedance" : "imported") +
+            ", in " +
+            (t.inPoint || 0) +
+            "s)"
+        : "";
+    })
+    .filter(Boolean);
+  return [
+    f.title + " / " + f.mission,
+    f.treatment || f.brief,
+    "Planning and references",
+    f.look,
+    (f.references || []).map((r) => r.title + " · " + r.note).join("\n"),
+    "Storyboard and controls",
+    f.shots
+      .map((s) => s.id + " " + s.name + " · " + s.seconds + "s")
+      .join(", "),
+    "Take selection",
+    chosen.join("\n") || "No takes selected yet.",
+    "Edit and review decisions",
+    notes.join("\n") || "No review decisions recorded yet.",
+    "Time and generations",
+    (p.timers.length
+      ? mins + " minutes recorded."
+      : "Active work time has not been recorded.") +
+      " Accepted generations: " +
+      counts +
+      ".",
+    p.tracks
+      .map((t) => t.name + " (" + t.kind + ", " + t.offset + "s)")
+      .join("\n"),
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+}
+async function exportProject() {
+  const { zipSync, strToU8 } = await import("fflate");
+  const files = {};
+  const cp = structuredClone(p);
+  for (const a of [...cp.assets, ...cp.tracks, ...cp.takes]) {
+    if (a.blob || a.path) {
+      const blob = await assetBlob(a);
+      const id = a.blob || uid();
+      files["media/" + id] = new Uint8Array(await blob.arrayBuffer());
+      a.blob = id;
+      a.mime = blob.type;
+      delete a.path;
+    }
+  }
+  files["project.json"] = strToU8(JSON.stringify(cp, null, 2));
+  saveFile(
+    dlName() + ".takecraft.zip",
+    new Blob([zipSync(files, { level: 0 })], { type: "application/zip" }),
+  );
+}
+async function importProject(file) {
+  const { unzipSync, strFromU8 } = await import("fflate");
+  if (file.size > 380e6)
+    throw Error("Use a project package below 380 MB for this browser.");
+  const items = unzipSync(new Uint8Array(await file.arrayBuffer()), {
+    filter: (f) =>
+      f.originalSize < 380e6 &&
+      (f.name === "project.json" || /^media\/[A-Za-z0-9-]+$/.test(f.name)),
+  });
+  const q = JSON.parse(strFromU8(items["project.json"]));
+  validateFilm(q.film);
+  for (const k of ["assets", "tracks", "takes", "events", "notes", "timers"])
+    if (!Array.isArray(q[k])) throw Error("Incomplete project package.");
+  for (const a of [...q.assets, ...q.tracks, ...q.takes]) {
+    delete a.path;
+    if (!a.blob) continue;
+    const buf = items["media/" + a.blob];
+    if (!buf) throw Error("Missing media in package.");
+    a.blob = await saveBlob(
+      new Blob([buf], { type: a.mime || "application/octet-stream" }),
+    );
+  }
+  q.id = uid();
+  p = q;
+  pick = p.film.shots[0]?.id || "s01";
+  event("Project imported", file.name);
+  await save();
+  tabs("Workbench");
+}
+async function projectList() {
+  let list = [];
+  for (const id of await allKeys("projects")) {
+    const v = await get("projects", id);
+    list.push(v);
+  }
+  modal(
+    "Projects",
+    list
+      .map(
+        (q) =>
+          '<div class="row"><b>' +
+          safe(q.film.title) +
+          "</b>" +
+          btn("openproj", "Open", "small", q.id) +
+          "</div>",
+      )
+      .join("") +
+      '<hr class="rule"><div class="controls">' +
+      btn("newproj", "New film", "primary") +
+      btn("exportproj", "Export current package") +
+      btn("importproj", "Import package") +
+      "</div>",
+  );
+}
+function pinButton(a){
+  return p.huntEdition && a.blob && (a.providerId||["Seedream","Seedance"].includes(a.provider)) ? btn("pinboard",a.boardPin?"Remove from board":"Pin to board","small",a.id) : "";
+}
+const actions = {
+  pinboard: async id=>{
+    const a=[...p.assets,...p.takes].find(item=>item.id===id);
+    if(!a||!pinButton(a))throw Error("Select a saved ByteDance result.");
+    a.boardPin=!a.boardPin;event(a.boardPin?"Board selection added":"Board selection removed",a.name||a.label);
+    await save();render();message(a.boardPin?"Pinned to the moodboard on this device.":"Removed from the moodboard on this device.");
+  },
+  boardrelease:async()=>{
+    const records=[...p.assets,...p.takes].filter(a=>a.boardPin&&a.blob);
+    if(!records.length)throw Error("Pin a Seedream frame or Seedance take first.");
+    const {zipSync,strToU8}=await import("fflate"),files={},items=[];
+    for(const a of records){
+      const b=await assetBlob(a),bytes=new Uint8Array(await b.arrayBuffer()),hash=await sha(b);
+      const ext=b.type.includes("png")?"png":b.type.includes("webp")?"webp":b.type.includes("jpeg")?"jpg":a.kind==="image"?"img":"mp4";
+      const file=hash+"."+ext;files[file]=bytes;
+      items.push({file,kind:a.kind==="image"?"image":"video",provider:a.provider||"Seedance",title:a.name||a.label,shot:a.shot||""});
+    }
+    files["selections.json"]=strToU8(JSON.stringify(items,null,2));
+    saveFile("ai-hunter-board.zip",new Blob([zipSync(files,{level:0})],{type:"application/zip"}));
+  },
+  polish: async () => {
+    const x = await api("narrate", "OPENAI", {
+      style: p.film.writingStyle,
+      evidence: buildNote(),
+    });
+    p.summary = x.text;
+    event("Narration drafted", "Derived from the production record.");
+    await save();
+    render();
+  },
+  tab: async (id) => tabs(id),
+  shot: async (id) => {
+    pick = id;
+    tabs("Shot list");
+  },
+  brief,
+  connections: settings,
+  projects: projectList,
+  "keys-save": () => {
+    creds.ARK = val("ark");
+    creds.OPENAI = val("openai");
+    creds.ELEVEN = val("eleven");
+    creds.code = val("code");
+    dialog.close();
+    message("Connections set for this tab.");
+  },
+  "brief-save": async () => {
+    const f = p.film;
+    const n = Number(val("fd"));
+    if (!Number.isInteger(n) || n < 4 || n > 180)
+      throw Error("Choose a runtime of 4–180 seconds.");
+    if (!val("ft").trim()) throw Error("Name your film.");
+    Object.assign(f, {
+      title: val("ft"),
+      mission: val("fm"),
+      brief: val("fb"),
+      duration: n,
+      ratio: val("fr"),
+      look: val("fl"),
+      continuity: val("fc"),
+      sound: val("fs"),
+      treatment: val("ftx"),
+      writingStyle: val("fws"),
+    });
+    event("Brief edited", f.title);
+    await save();
+    dialog.close();
+    render();
+  },
+  newproj: async () => {
+    p = project(emptyFilm());
+    await save();
+    dialog.close();
+    tabs("Workbench");
+    brief();
+  },
+  openproj: async (id) => {
+    p = await get("projects", id);
+    await save();
+    pick = p.film.shots[0]?.id || "s01";
+    dialog.close();
+    tabs("Workbench");
+  },
+  exportproj: async () => {
+    await exportProject();
+    message("Project package saved.");
+  },
+  importproj: async () => {
+    const [f] = await picker(".zip");
+    if (f) {
+      dialog.close();
+      await importProject(f);
+    }
+  },
+  image: async () => {
+    const files = await picker("image/png,image/jpeg,image/webp", true);
+    for (const f of files) {
+      const id = uid();
+      await smallImage(f);
+      p.assets.push({
+        id,
+        kind: "image",
+        blob: await saveBlob(f),
+        sha256: await sha(f),
+        name: f.name,
+        usable: false,
+        note: "",
+        source: "Upload",
+      });
+    }
+    if (files.length) {
+      event("References added", files.map((f) => f.name).join(", "));
+      await save();
+      render();
+    }
+  },
+  "asset-edit": (id) => {
+    const a = p.assets.find((a) => a.id === id);
+    modal(
+      "Reference image",
+      field("an", "Name", a.name) +
+        (a.source==="Upload" ? '<label class="field">Image source<select id="origin"><option value="">Uploaded inspiration</option><option value="Seedream" '+(a.provider==="Seedream"?"selected":"")+'>My Seedream output</option><option value="Seedance" '+(a.provider==="Seedance"?"selected":"")+'>Frame from my Seedance output</option></select></label>' : "") +
+        field("ad", "What should carry into the shot?", a.note, "area") +
+        `<label class="check"><input id="au" type="checkbox" ${a.usable ? "checked" : ""} ${p.huntEdition && !["Seedream","Seedance"].includes(a.provider) ? "disabled" : ""}> ${p.huntEdition ? "Approve a ByteDance frame for continuity." : "Approve this image as a production reference."}</label>` +
+        btn("asset-save", "Save reference", "primary", id),
+    );
+  },
+  "asset-save": async (id) => {
+    const a = p.assets.find((a) => a.id === id);
+    a.name = val("an");
+    if(a.source==="Upload"){a.provider=val("origin");if(!a.provider)a.boardPin=false;}
+    a.note = val("ad");
+    a.usable = document.querySelector("#au").checked && (!p.huntEdition || ["Seedream","Seedance"].includes(a.provider));
+    await save();
+    dialog.close();
+    render();
+  },
+  copy: async () => {
+    const f = p.film;
+    const x = await api("copy", "OPENAI", {
+      brief: f.brief,
+      look: f.look,
+      sound: f.sound,
+      style: f.writingStyle,
+      referenceNotes: (f.references || [])
+        .map((r) => r.title + " " + r.note)
+        .join("\n"),
+    });
+    f.treatment = x.text;
+    event("Treatment drafted", "Creator writing preferences applied.");
+    await save();
+    render();
+  },
+  print: () => window.print(),
+  plan: () =>
+    modal(
+      "Plan a sequence",
+      "<p>The director reads the brief and mood references, then writes the storyboard. Planning an existing film creates a new project version.</p>" +
+        field(
+          "pi",
+          "What references or influences should it research?",
+          "",
+          "area",
+        ) +
+        '<label class="check"><input id="web" type="checkbox"> Search the web for sources</label>' +
+        btn("plan-run", "Generate shot plan", "primary"),
+    ),
+  "plan-run": async () => {
+    const f = p.film;
+    if (!f.brief.trim()) throw Error("Add a story in Edit brief first.");
+    const copyProject = !!f.shots.length;
+    const search = document.querySelector("#web").checked;
+    const inspiration = val("pi");
+    const images = await Promise.all(
+      p.assets
+        .slice(0, 4)
+        .map(async (a) => smallImage(await assetBlob(a), 720)),
+    );
+    const { film } = await api("plan", "OPENAI", {
+      brief: f.brief,
+      images,
+      ratio: f.ratio,
+      duration: f.duration,
+      search,
+      inspiration,
+    });
+    const old = p;
+    film.writingStyle = f.writingStyle;
+    const usable = old.assets
+      .filter(usableRef)
+      .slice(0, 3)
+      .map((a) => a.id);
+    film.shots.forEach((s) => (s.refs = usable.slice()));
+    if (copyProject) {
+      p = project(film);
+      p.assets = structuredClone(old.assets);
+    } else p.film = film;
+    event(
+      "Storyboard planned",
+      film.shots.length + " shots with reference notes",
+    );
+    await save();
+    dialog.close();
+    pick = film.shots[0].id;
+    tabs("Shot list");
+  },
+  editshot: () => shotForm(getShot()),
+  addshot: () => {
+    const max = Math.max(0, ...p.film.shots.map((s) => Number(s.id.slice(1))));
+    if (max >= 99) throw Error("Shot identifier limit reached.");
+    shotForm({ id: "s" + String(max + 1).padStart(2, "0"), refs: [] }, true);
+  },
+  "shot-save": (id) => saveShot(id, false),
+  "shot-add-save": (id) => saveShot(id, true),
+  still: generateStill,
+  generate: () => {
+    const s = getShot();
+    modal(
+      "Generate " + s.id.toUpperCase(),
+      "<p>" +
+        safe(s.name) +
+        " · " +
+        Math.max(4, s.seconds) +
+        's request · 1080p · Seedance 2.5</p><label class="field">Input control<select id="gm"><option value="refs">Assigned reference images</option><option value="first">One locked first frame</option><option value="text" ' + (refList(s).length || s.dependsOn ? '' : 'selected') + '>Text only</option></select></label><label class="check"><input id="na" type="checkbox" ' +
+        (p.nativeAudio ? "checked" : "") +
+        "> Generate native take audio</label>" +
+        btn("generate-run", "Submit take", "primary"),
+    );
+  },
+  "generate-run": async () => {
+    const s = getShot(),
+      mode = val("gm");
+    p.nativeAudio = document.querySelector("#na").checked;
+    const t = await submit(s, mode);
+    dialog.close();
+    activeRun = true;
+    render();
+    try {
+      await waitTake(t);
+    } finally {
+      activeRun = false;
+      await render();
+    }
+  },
+  poll: async (id) => {
+    const t = p.takes.find((t) => t.id === id);
+    await poll(t);
+    if (temporaryLinks.has(t.id)) {
+      modal(
+        "Save provider result",
+        '<p>Save the original clip, then attach it to this receipt.</p><a target="_blank" rel="noreferrer" class="btn" href="' +
+          attr(temporaryLinks.get(t.id)) +
+          '">Download from provider</a> ' +
+          btn("attach", "Attach downloaded file", "primary", t.id),
+      );
+    }
+    render();
+  },
+  attach: async (id) => {
+    const [f] = await picker("video/*");
+    if (f) {
+      await attach(
+        f,
+        p.takes.find((t) => t.id === id),
+      );
+      dialog.close();
+      render();
+    }
+  },
+  importtake: () => modal("Import a take",'<label class="field">Source<select id="take-origin"><option value="">Other footage</option><option value="Seedance">My Seedance output</option></select></label>'+btn("importtakefile","Choose video","primary")),
+  importtakefile: async () => {
+    const [f] = await picker("video/*");
+    if (f) {
+      const s = getShot();
+      const t = {
+        id: uid(),
+        shot: s.id,
+        label: f.name,
+        provider: val("take-origin"),
+        inPoint: 0,
+        created: new Date().toISOString(),
+      };
+      p.takes.push(t);
+      await attach(f, t);
+      dialog.close();render();
+    }
+  },
+  select: async (id) => {
+    const t = p.takes.find((t) => t.id === id);
+    p.selected[t.shot] = t.id;
+    event("Take selected", t.shot + " · " + t.label, {
+      shot: t.shot,
+      take: t.id,
+    });
+    await save();
+    render();
+  },
+  trim: (id) => {
+    const t = p.takes.find((t) => t.id === id);
+    modal(
+      "Take in point",
+      field("inp", "Start in source seconds", t.inPoint || 0, "number") +
+        btn("trim-save", "Apply", "primary", id),
+    );
+  },
+  "trim-save": async (id) => {
+    const t = p.takes.find((t) => t.id === id),
+      n = Number(val("inp"));
+    if (!Number.isFinite(n) || n < 0) throw Error("Enter a valid in point.");
+    const v = await videoInfo(await src(t));
+    if (
+      n + p.film.shots.find((s) => s.id === t.shot).seconds >
+      v.duration + 0.055
+    )
+      throw Error("The trimmed take is too short.");
+    t.inPoint = n;
+    await save();
+    dialog.close();
+    render();
+  },
+  capture: async (id) => {
+    const t = p.takes.find((t) => t.id === id),
+      v = root.querySelector('[data-take="' + id + '"]');
+    const reader = await videoInfo(await src(t));
+    const b = await frameAt(reader, v.currentTime || 0.02);
+    const a = {
+      id: uid(),
+      kind: "image",
+      name:
+        t.shot +
+        " · " +
+        t.label +
+        " @ " +
+        (v.currentTime || 0).toFixed(2) +
+        "s",
+      note: "Frame from reviewed take",
+      shot:t.shot, provider:t.providerId || t.provider==="Seedance" ? "Seedance" : "",
+      usable:false, source:t.providerId ? "Seedance frame" : "Imported take frame",
+      blob: await saveBlob(b),
+      sha256: await sha(b),
+    };
+    p.assets.push(a);
+    event("Reference promoted", a.name);
+    await save();
+    message("Frame saved. Assign it to later shots in Edit directions.");
+  },
+  vision: async (id) => {
+    const t = p.takes.find((t) => t.id === id);
+    await reviewTake(
+      t,
+      p.film.shots.find((s) => s.id === t.shot),
+    );
+    render();
+  },
+  feedback: (id) =>
+    modal(
+      "Review this take",
+      field(
+        "feedback",
+        "What happened, what changed, and what did that fix?",
+        "",
+        "area",
+      ) + btn("feedback-save", "Save review", "primary", id),
+    ),
+  "feedback-save": async (id) => {
+    const t = p.takes.find((t) => t.id === id);
+    if (!val("feedback").trim()) throw Error("Enter a review note.");
+    p.notes.push({ shot: t.shot, text: val("feedback"), take: id });
+    event("Take reviewed", val("feedback"), { shot: t.shot, take: id });
+    await save();
+    dialog.close();
+    render();
+  },
+  pilot: async () => {
+    p.pilot = getShot().id;
+    event("Pilot approved", p.pilot);
+    await save();
+    render();
+  },
+  batch: () => {
+    if (!p.pilot || !sel(p.pilot))
+      throw Error("Select and approve a pilot take first.");
+    const n = p.film.shots.filter((s) => !sel(s.id)).length;
+    modal(
+      "Generate remaining shots",
+      "<p>" +
+        n +
+        ' shots without selected takes. Independent jobs can run two at a time. Linked shots wait for the source take.</p><label class="check"><input id="batchQA" type="checkbox"> Review three samples from each take with the director</label><label class="check"><input id="batchFix" type="checkbox"> Allow one additional take per shot for a visible defect</label>' +
+        btn("batch-run", "Run sequence", "primary"),
+    );
+  },
+  "batch-run": async () => {
+    const qa = document.querySelector("#batchQA").checked,
+      fix = document.querySelector("#batchFix").checked;
+    if (fix && !qa) throw Error("Enable frame review to use a repair pass.");
+    if ((!creds.ARK && !creds.code) || (qa && !creds.OPENAI && !creds.code)) {
+      settings();
+      return;
+    }
+    dialog.close();
+    activeRun = true;
+    try {
+      let remaining = p.film.shots.filter((s) => !sel(s.id));
+      while (remaining.length) {
+        const ready = remaining
+          .filter((s) => !s.dependsOn || sel(s.dependsOn))
+          .slice(0, 2);
+        if (!ready.length)
+          throw Error(
+            "Choose an earlier selected take for the remaining shot dependencies.",
+          );
+        const results = await Promise.allSettled(
+          ready.map((s) => runShot(s, qa, fix)),
+        );
+        const failure = results.find((r) => r.status === "rejected");
+        if (failure) throw failure.reason;
+        remaining = remaining.filter((s) => !ready.includes(s));
+      }
+      message("Sequence ready for selection review.");
+    } finally {
+      activeRun = false;
+      render();
+    }
+  },
+  track: async () => {
+    const [f] = await picker("audio/*");
+    if (f) {
+      await makeTrack(f, f.name, p.tracks.length ? "overlay" : "mix");
+      event("Audio imported", f.name);
+      await save();
+      render();
+    }
+  },
+  foley: () => modal("Generate a sound effect",field("effect","Describe the source, distance and movement","","area")+field("effectlength","Length in seconds","3","number")+field("effectoffset","Start in the cut, seconds","0","number")+btn("foley-run","Generate effect","primary")),
+  "foley-run":async()=>{
+    const text=val("effect").trim(),seconds=Number(val("effectlength")),offset=Number(val("effectoffset"));
+    if(!text||!Number.isFinite(seconds)||seconds<.5||seconds>30||!Number.isFinite(offset)||offset<0||offset>=p.film.duration)throw Error("Enter a sound, 0.5–30 seconds and a start inside the cut.");
+    const out=await api("effect","ELEVEN",{text,seconds});const blob=await (await fetch(out.audio)).blob();
+    await makeTrack(blob,text,"overlay",offset);event("Generation accepted",text,{provider:"ElevenLabs",model:"eleven_text_to_sound_v2",prompt:text,controls:{seconds,offset}});
+    await save();dialog.close();render();
+  },
+  voice: () =>
+    modal(
+      "Generate a voice cue",
+      field("vid", "ElevenLabs voice ID") +
+        field("line", "Spoken line", "", "area") +
+        field("offset", "Timeline start, seconds", "0", "number") +
+        btn("voice-run", "Generate cue", "primary"),
+    ),
+  "voice-run": async () => {
+    const text = val("line"),
+      start = Number(val("offset")),
+      voiceId = val("vid");
+    if (
+      !text.trim() ||
+      !Number.isFinite(start) ||
+      start < 0 ||
+      start >= p.film.duration
+    )
+      throw Error("Enter a line and a start within the film.");
+    const x = await api("voice", "ELEVEN", { voiceId, line: text });
+    const b = await (await fetch(x.audio)).blob();
+    await makeTrack(b, text, "voice", start);
+    event("Generation accepted", text, {
+      provider: "ElevenLabs",
+      model: "eleven_multilingual_v2",
+      prompt: text,
+      controls: { voiceId, offset: start },
+    });
+    await save();
+    dialog.close();
+    render();
+  },
+  trackedit: (id) => {
+    const t = p.tracks.find((t) => t.id === id);
+    modal(
+      "Audio timing",
+      field("tn", "Track name", t.name) +
+        field("to", "Start at second", t.offset, "number") +
+        field("tg", "Linear gain, 0–2", t.gain, "number") +
+        `<label class="field">Mix behavior<select id="tk">${["mix", "overlay", "voice"].map((k) => "<option " + (t.kind === k ? "selected" : "") + ">" + k + "</option>").join("")}</select></label>` +
+        btn("tracksave", "Save track", "primary", id),
+    );
+  },
+  tracksave: async (id) => {
+    const t = p.tracks.find((t) => t.id === id);
+    const offset = Number(val("to")),
+      gain = Number(val("tg"));
+    if (offset < 0 || offset >= p.film.duration || gain < 0 || gain > 2)
+      throw Error("Check the offset and gain.");
+    Object.assign(t, { name: val("tn"), offset, gain, kind: val("tk") });
+    await save();
+    dialog.close();
+    render();
+  },
+  toggletrack: async (id) => {
+    const t = p.tracks.find((t) => t.id === id);
+    t.enabled = t.enabled === false;
+    await save();
+    render();
+  },
+  note: () =>
+    modal(
+      "Production decision",
+      field("ns", "Shot or edit stage") +
+        field("nt", "What happened? What did you change?", "", "area") +
+        btn("notesave", "Save decision", "primary"),
+    ),
+  notesave: async () => {
+    if (!val("nt").trim()) throw Error("Add the decision first.");
+    p.notes.push({ shot: val("ns"), text: val("nt") });
+    event("Decision recorded", val("nt"), { shot: val("ns") });
+    await save();
+    dialog.close();
+    render();
+  },
+  timer: async () => {
+    const last = p.timers.at(-1);
+    if (last && !last.end) last.end = new Date().toISOString();
+    else p.timers.push({ start: new Date().toISOString() });
+    await save();
+    render();
+  },
+  making: async () => {
+    p.summary = buildNote();
+    await save();
+    render();
+  },
+  makingdl: () =>
+    saveFile(
+      dlName() + "-making-of.md",
+      new Blob([p.summary || buildNote()], { type: "text/markdown" }),
+    ),
+  downloadlog: () =>
+    saveFile(
+      dlName() + "-receipts.json",
+      new Blob(
+        [
+          JSON.stringify(
+            {
+              project: p.film.title,
+              shots: p.film.shots,
+              events: p.events,
+              notes: p.notes,
+              sessions: p.timers,
+            },
+            null,
+            2,
+          ),
+        ],
+        { type: "application/json" },
+      ),
+    ),
+  export: () => {
+    validateFilm(p.film);
+    if (p.film.shots.some((s) => !sel(s.id)?.blob))
+      throw Error("Each shot needs a selected local take before exporting.");
+    modal(
+      "Export film",
+      "<p>1080 resolution, 24 fps, H.264 picture and stereo AAC.</p>" +
+        field("endtitle", "End title", p.film.title) +
+        field("endline", "End line (optional)", p.huntEdition?"HOLD THE HARBOR":p.film.mission) +
+        btn("export-run", "Render MP4", "primary"),
+    );
+  },
+  "export-run": async () => {
+    const endTitle = val("endtitle"),
+      endLine = val("endline");
+    dialog.close();
+    validateFilm(p.film);
+    if (p.film.shots.some((s) => !sel(s.id)?.blob))
+      throw Error("Each shot needs a selected local take before exporting.");
+    const { exportCut } = await import("./render.js");
+    const b = await exportCut(p, setBusy, { endTitle, endLine });
+    saveFile(dlName() + ".mp4", b);
+    event(
+      "MP4 exported",
+      p.film.duration + "s · " + p.film.ratio + " · 1080 · H.264/AAC",
+    );
+    await save();
+    render();
+  },
+};
+async function reviewTake(t, s) {
+  const reader = await videoInfo(await src(t));
+  const imgs = [];
+  for (const q of [0.1, 0.5, 0.9])
+    imgs.push(
+      await smallImage(
+        await frameAt(reader, (t.inPoint || 0) + s.seconds * q),
+        700,
+      ),
+    );
+  const out = await api("review", "OPENAI", {
+    prompt:
+      (t.prompt || shotPrompt(p.film, s, refList(s))) + "\nCheck: " + s.check,
+    images: imgs,
+  });
+  t.review = out.verdict.toUpperCase() + " · " + out.text;
+  t.suggestedAction = out.action;
+  t.verdict = out.verdict;
+  event("Sampled frame review", t.review, { shot: s.id, take: t.id });
+  await save();
+  return out;
+}
+async function runShot(s, qa, fix) {
+  let t =
+    p.takes.filter((t) => t.shot === s.id && (t.blob || pending(t))).at(-1) ||
+    (await submit(s));
+  if (!t.blob) await waitTake(t);
+  if (!t.blob) throw Error(s.id + " needs attention (" + t.status + ").");
+  if (qa) {
+    let r = await reviewTake(t, s);
+    if (
+      r.verdict === "revise" &&
+      fix &&
+      r.action &&
+      !p.takes.some((t) => t.shot === s.id && t.isRepair)
+    ) {
+      p.notes.push({
+        shot: s.id,
+        text: r.text + " Repair direction: " + r.action,
+      });
+      await save();
+      t = await submit({ ...s, action: r.action });
+      t.isRepair = true;
+      await save();
+      await waitTake(t);
+      if (!t.blob)
+        throw Error(s.id + " repair needs review (" + t.status + ").");
+      r = await reviewTake(t, s);
+    }
+    if (r.verdict !== "keep")
+      throw Error(
+        s.id +
+          " needs a human decision. Inspect the sampled review and select a take.",
+      );
+  }
+  p.selected[s.id] = t.id;
+  event("Provisional select", s.id, { take: t.id });
+  await save();
+}
+async function attach(f, t) {
+  t.blob = await saveBlob(f);
+  t.sha256 = await sha(f);
+  t.status = "saved";
+  t.problem = "";
+  event("Take imported", f.name, {
+    shot: t.shot,
+    take: t.id,
+    sha256: t.sha256,
+  });
+  await save();
+}
+async function saveShot(id, create) {
+  const s = {
+    id,
+    dependsOn: val("dependency") || null,
+    refs: [...document.querySelectorAll("[name=sref]:checked")].map(
+      (e) => e.value,
+    ),
+    seconds: Number(val("sh-time")),
+  };
+  if (s.refs.length > 5) throw Error("Use up to five production references.");
+  for (const k of shotFields) {
+    s[k] = val("sh-" + k).trim();
+    if (!s[k]) throw Error("Complete " + k + " before saving the shot.");
+  }
+  if (!Number.isInteger(s.seconds) || s.seconds < 1 || s.seconds > 30)
+    throw Error("Use a shot duration between 1 and 30 seconds.");
+  if (create) p.film.shots.push(s);
+  else
+    Object.assign(
+      p.film.shots.find((q) => q.id === id),
+      s,
+    );
+  p.film.duration = p.film.shots.reduce((n, q) => n + q.seconds, 0);
+  event("Shot directions edited", id);
+  await save();
+  dialog.close();
+  pick = id;
+  tabs("Shot list");
+}
+const paid = new Set([
+  "generate-run",
+  "still",
+  "plan-run",
+  "copy",
+  "vision",
+  "voice-run",
+  "batch-run",
+]);
+let handling = false;
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-action]");
+  if (!b) return;
+  e.preventDefault();
+  const a = b.dataset.action;
+  if (handling) {
+    if (a === "tab" || a === "shot") {
+      await actions[a](b.dataset.id);
+      return;
+    }
+    if (a === "print") {
+      window.print();
+      return;
+    }
+    message("This operation is still running. You can browse the workspace.");
+    return;
+  }
+  const fn = actions[a];
+  if (!fn) return;
+  handling = true;
+  b.disabled = true;
+  if (paid.has(a) || ["export", "exportproj", "importproj"].includes(a))
+    setBusy(a === "export" ? "Preparing browser export…" : "Working…");
+  try {
+    await fn(b.dataset.id);
+  } catch (err) {
+    message(err.message || String(err));
+    if (paid.has(a)) {
+      event("Request did not complete", String(err.message).slice(0, 360), {
+        action: a,
+        shot: getShot()?.id,
+      });
+      await save().catch(() => {});
+    }
+  } finally {
+    handling = false;
+    b.disabled = false;
+    setBusy("");
+  }
+});
+async function init() {
+  const id = await get("prefs", "active");
+  p = id ? await get("projects", id) : null;
+  if (!p) {
+    p = await demo();
+    await save();
+  }
+  const target=new URLSearchParams(location.search).get("shot");
+  if(target){
+    if(!p.huntEdition){
+      const huntId=await get("prefs","huntBoardProject");p=(huntId && await get("projects",huntId)) || await demo();await save();
+    }
+    if(p.film.shots.some(s=>s.id===target)){pick=target;tab="Shot list"}else pick=p.film.shots[0]?.id||"s01";
+  }else pick=p.film.shots[0]?.id||"s01";
+  await render();
+}
+async function start() {
+  try {
+    await init();
+  } catch (e) {
+    root.innerHTML =
+      '<main class="shell"><h2>Studio could not open</h2><p>' +
+      safe(e.message) +
+      "</p></main>";
+  }
+}
+if (navigator.locks) {
+  navigator.locks.request(
+    "takecraft-editor-v1",
+    { ifAvailable: true },
+    async (lock) => {
+      if (!lock) {
+        root.innerHTML =
+          '<main class="shell"><h2>Studio is open in another tab.</h2><p>Close that tab and refresh to continue editing here.</p></main>';
+        return;
+      }
+      await start();
+      await new Promise(() => {});
+    },
+  );
+} else start();

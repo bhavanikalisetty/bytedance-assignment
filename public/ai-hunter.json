@@ -1,0 +1,255 @@
+{
+  "title": "AI HUNTER",
+  "mission": "STEAL THE URANIUM",
+  "brief": "The harbor AI knows how Iri rides. It has a recording of the turn that beat her. Iri takes the same turn again with a stolen quest drum under her arm. She throws it. You play whoever catches it next.",
+  "ratio": "9:16",
+  "duration": 48,
+  "treatment": "The Shutter beats Iri to the bank. The whole skid freezes inside its eye. Down on the market lane Iri kicks the same loose mirror straight and tries again. She slips under a machine hound, clips its heel and snags the sealed uranium quest drum. A noodle seller saves her bowl without spilling a drop. Back at the bank the Shutter commits to the turn it remembers. Iri gives it the turn and throws the drum to Moss. The camera goes with the catch. Inside his dock rig we feel how heavy that ivory gate is. He shoulders it up just far enough to reach Fen. Her hydrofoil goes sideways through the opening, and the wake takes the hounds off their feet. The seller gives the docks two knocks with her ladle. The stern clears. The whole landing answers. Light returns to the district one block at a time. A second tower turns its eye toward the boat. Fen turns to meet it.",
+  "look": "Original contemporary stylized 3D game animation for a 1080 × 1920 phone screen. Sculpt faces with a clear cheek plane, mobile brows and eyes that find their target before the head turns. Group hair in carved locks. Give quilted sleeves a thick edge, salt-chipped enamel a hard glint and wet tire rubber a dull one. Animate weight through a held anticipation, a fast move with one directional smear, then a pose we can read. Steam curls around solid objects. Practical amber stall lamps rake across a deep working harbor. Keep the color and value shapes large enough to read on a phone.",
+  "continuity": "The upper skimmer bank, working quay and water form three levels of one harbor. The district lies screen right. Only footage inside the AI eye or its projected prediction glows cyan. The living cast stays solid and throws shadows. The active player's camera settles at their shoulder on each catch. The sealed ivory quest drum with a diagonal cobalt stripe is lunch-pail sized with two fixed black loops, one at each end. Keep it the same size against a hand. Include it only when the shot calls for it. Keep frames free of lettering and HUD.",
+  "sound": "Build the chase track from the actual dock sounds. Iri's loose brass mirror gives two thin ticks. The big Shutter closes with a deep clack. Its recording repeats the same skid at the same pitch. Drop the music the instant Iri releases the drum. Hear its loop creak in the silence. Moss's catch brings back the pulse on the rig's suspension. Hand the rhythm to Fen's foil hiss, then to two dry ladle knocks and the crowd's reply. The far tower gets one quiet clack under Fen's turn.",
+  "writingStyle": "Write for an editor or a player. Name the person moving, the object they touch and what changes. Set AI HUNTER, STEAL THE URANIUM and HOLD THE HARBOR as type in post. Keep the mission and final objective legible on a phone.",
+  "preferredPilot": "s04",
+  "pilotNotes": "Start with a text-only Seedream color key for s04. Check the 3D hound, Iri's red left elbow, the gap under the chassis and the heel at skimmer height. If Seedream misses, try s04 as text-only Seedance motion. Use only explicitly approved ByteDance-generated reference frames for any later reference-assisted attempt.",
+  "references": [
+    {
+      "title": "KPop Demon Hunters trailer, 0:04–0:21",
+      "note": "Separate three heights in a single phone frame. Our rider uses the bank, the rig works the quay and the ferry approaches at water level."
+    },
+    {
+      "title": "KPop Demon Hunters trailer, 1:18–1:27",
+      "note": "Give fans a particular person and a particular gesture. The seller knows when to sound her ladle. A porter and a child have been waiting for her signal."
+    },
+    {
+      "title": "KPop Demon Hunters trailer, 1:55–2:11",
+      "note": "Let the throw hang in sudden quiet. The weight of Moss's catch and the short burst of rig steps supply the next downbeat."
+    },
+    {
+      "title": "Blade Runner set and skyline studies",
+      "note": "A stall bulb and the people beneath it establish scale before the tower fills the same frame. Carry that amber light across counters, wet pilings and distant windows at different depths."
+    },
+    {
+      "title": "Get Jiro! color-script studies",
+      "note": "Assign each sequence its own light temperature. Use a cold cyan replay, an amber market, blue shade under the gate and a wave of warm windows on the final turn. Design all characters, props and sets in original 3D."
+    }
+  ],
+  "palette": [
+    {
+      "name": "Market amber",
+      "hex": "#F4A851"
+    },
+    {
+      "name": "AI recording",
+      "hex": "#87E3ED"
+    },
+    {
+      "name": "Iri's left sleeve",
+      "hex": "#ED4F39"
+    },
+    {
+      "name": "Core stripe",
+      "hex": "#315CD9"
+    },
+    {
+      "name": "Moss's ear defenders",
+      "hex": "#E4AD42"
+    },
+    {
+      "name": "Dock rig",
+      "hex": "#742D3D"
+    },
+    {
+      "name": "Ferry enamel",
+      "hex": "#287E7C"
+    },
+    {
+      "name": "Shutter ivory",
+      "hex": "#E7DCC5"
+    }
+  ],
+  "cast": [
+    {
+      "name": "Iri",
+      "detail": "Adult courier. Short black open-face helmet, a wedge of dark fringe, vermilion quilted left sleeve and petrol right sleeve. One bent brass mirror on her petrol-blue skimmer. She sets her jaw before the first bank. On the second, she looks down and grins."
+    },
+    {
+      "name": "Moss",
+      "detail": "Adult dock worker with blocky curls, heavy brows and mustard ear defenders. His face sits high in the squat oxblood work rig. A forked left cradle carries the drum. The broad right shoulder takes the load."
+    },
+    {
+      "name": "Fen",
+      "detail": "Adult ferry pilot with a narrow face, short swept-back locks and a white triangular scarf. Her teal hydrofoil has a flat stern and a chipped wheel. She leans into a skid with her weight on the outside foot."
+    },
+    {
+      "name": "The Shutter",
+      "detail": "A harbor AI tower on a black upright hull. Three enormous blunt ivory lobes fold around a single square amber eye. A second tower stands across the channel, dark until the last shot."
+    },
+    {
+      "name": "Harbor hounds",
+      "detail": "Squat blue-black machine hounds. Each leg splits at the ankle into two blunt tines. An amber enamel cap marks the outside rear heel. The hounds plant those heavy feet on the bank and pontoons."
+    },
+    {
+      "name": "The noodle seller",
+      "detail": "Rolled green sleeves, silver hair bundled above one ear, a chipped cream bowl and a deep brass ladle. A porter in a striped apron works beside her. A child waits at the rail in an oversized cap."
+    }
+  ],
+  "shots": [
+    {
+      "id": "s01",
+      "name": "Beaten to the turn",
+      "seconds": 3,
+      "anchor": "A petrol-blue skimmer already banks up a white tide stripe. Iri's red left elbow points into the curve below her open-face helmet. Beyond the stripe hang three ivory lobes, each broad as the whole lane. One bent brass mirror grazes the lower edge of frame.",
+      "action": "A thin cyan prediction traces the turn half a bike length ahead. The Shutter shuts across that exact line. Iri sees it too late. Her mirror tips into the ivory and the whole skid freezes before impact.",
+      "camera": "Fix a low side view on the near rail. Iri travels left to right. Pin the bend in the stripe just above center and let the skimmer grow toward it.",
+      "exit": "Hold the tipped mirror, red elbow and faint cyan curve together at the closed lobe. The skid hangs there for the cut.",
+      "sound": "Bent mirror ticks twice. A skid rises, then a gate clack chops the skid short.",
+      "check": "Does the predicted line get to the gate first? Can a viewer see why Iri lost the turn with the sound off?",
+      "repair": "Start the cyan path farther ahead of the rider. Hold the lobe over the stripe for four frames before the mirror tips.",
+      "refs": []
+    },
+    {
+      "id": "s02",
+      "name": "The eye runs it back",
+      "seconds": 4,
+      "anchor": "The same tipped brass mirror and closed ivory lobe fill a cyan frozen recording. A square amber reflection barely rims the image.",
+      "action": "The skid jumps back a beat and plays again as the edges of a huge square pupil come into view. Under that eye the real Iri straightens her loose mirror, arches one brow at the tower and kicks the skimmer into the amber lane.",
+      "camera": "Pull straight back from the replay until the square pupil occupies the upper half. Keep the lit lane and the living rider large in the lower half. Leave a dark pocket beside the pupil for the opening title and mission.",
+      "exit": "Iri leans right into warm stall light. The frozen cyan rider stays overhead in the eye.",
+      "sound": "Replay the identical skid and gate clack through a thin speaker. The real mirror answers with two close ticks. The lane motor catches.",
+      "check": "Can we identify one rider inside the eye and the same rider starting another run below? In post hold AI HUNTER and STEAL THE URANIUM together in the dark pocket.",
+      "repair": "Crop closer to the rider and pupil. If the replay changes pose, fit the approved s01 freeze into the pupil during the edit.",
+      "refs": []
+    },
+    {
+      "id": "s03",
+      "name": "One bowl to go",
+      "seconds": 4,
+      "anchor": "At the market rail a noodle seller in rolled green sleeves balances a chipped cream bowl on her fingertips. Above her counter is Iri's skimmer lane. Under it we glimpse Moss's mustard ear defenders on the quay and Fen's teal bow on the water.",
+      "action": "Iri sweeps right along the upper lane. The seller follows her with her eyes and sets the bowl by the rail. A fork-legged machine hound plants itself across Iri's path. Iri folds her left elbow in.",
+      "camera": "Glide along the seller's counter at bowl height. End looking a short distance up the bank at the hound's planted feet. Separate bank, quay and water with strips of light.",
+      "exit": "Two heavy legs straddle an opening. The skimmer's headlamp enters from the left, level with the amber-capped heel.",
+      "sound": "Spoon against crockery, two mirror ticks passing overhead, then four blunt feet striking the lane. The bowl continues to ring.",
+      "check": "Are there three distinct heights? Does Iri spot the low opening before the cut?",
+      "repair": "Widen the gap between the deck edges. Hold Iri's eye line on the hound for the last half beat.",
+      "refs": []
+    },
+    {
+      "id": "s04",
+      "name": "By a heel",
+      "seconds": 4,
+      "anchor": "Side view at axle height in an amber market. A blue-black machine hound straddles the skimmer lane, its blunt forked feet planted wide. Daylight under its belly frames Iri's face and vermilion left elbow on a low petrol skimmer. The hound's outside rear heel has an amber cap.",
+      "action": "Iri drops her cheek to the handlebar and lays the skimmer into a low slide under the chassis. Her head clears first. The skimmer's rear fender clips the hound's capped heel on the way out. The cap kicks up. Iri glances back, surprised she made it.",
+      "camera": "Hold a clean side profile. Keep the entire arch of the hound and the sliding fender in view. Follow only after contact, far enough to catch Iri's glance.",
+      "exit": "Iri emerges to screen right. The near heel is still lifted behind her. A round patch of light on the lane catches her eye.",
+      "sound": "The skimmer runner scrapes. Let the scrape stop for a single bright heel ping, then hear the hound's foot slap down behind her.",
+      "check": "At phone size can we see the forked legs, clear air over Iri, and contact between the rear fender and the hound's heel after Iri's head clears?",
+      "repair": "Use a wider stance and an uncluttered amber back wall. Keep the near heel against the light and delay its kick until the fender reaches it.",
+      "refs": [],
+      "keyframe": "Catch the midpoint of the slide. Low side view, Iri’s cheek by the handlebar, red left elbow just clearing the black hound’s belly. The skimmer tail is level with its amber heel cap. In the upper right, a small silver-haired seller has her palm below a cream bowl tipping off a stall. Leave open space between the rider and the belly so the clearance reads on a phone."
+    },
+    {
+      "id": "s05",
+      "name": "Two good catches",
+      "seconds": 4,
+      "anchor": "A single sealed ivory quest drum with a diagonal cobalt stripe sits on the low market rail in a circle of light. Two fixed black loops stand clear of the ivory shell. The seller's cream bowl perches farther along the same rail. Iri's red left sleeve enters from the left.",
+      "action": "Iri hooks the near loop and lifts the whole drum into her elbow as she passes. The skimmer brushes the rail. The bowl bounces once. The seller catches it flat on her palm, watches Iri go and raises her ladle in salute.",
+      "camera": "Track right just far enough to see the drum clear its perch. Let the rider leave and hold the foreground palm directly below the bowl.",
+      "exit": "The bowl has settled on the seller's palm. Behind it Iri rides toward the white bank stripe with the striped drum under her red arm.",
+      "sound": "One hollow tap from the drum, one china clink. The seller catches the bowl on a soft slap and draws breath.",
+      "check": "Can we follow one striped drum into Iri's arm? Is the seller's catch a separate beat with a visible landing?",
+      "repair": "Move the bowl a full arm's length from the drum. Start its bounce after Iri's hand has cleared the rail.",
+      "refs": []
+    },
+    {
+      "id": "s06",
+      "name": "Let it guess",
+      "seconds": 4,
+      "anchor": "Match the opening side view. The white tide stripe bends just above center. Iri comes from screen left with the ivory drum with a cobalt stripe under her vermilion left sleeve. The ivory gate hangs ahead.",
+      "action": "The cyan prediction climbs the stripe and the Shutter closes on time. Iri stays one length lower. She looks down to Moss on the quay, grins and throws the drum down and right across the rail.",
+      "camera": "Keep the original bank framing through the gate clack. Tilt down with the throw until Moss's mustard ear defenders appear below its arc.",
+      "exit": "Leave the cobalt drum hanging in clear space above the open left cradle. Both black loops read on the silhouette.",
+      "sound": "Reuse the opening skid and gate clack at their original pitch. Cut the music on release. Leave Iri's breath and one dry loop creak.",
+      "check": "Does the exact same prediction play out while the real drum takes a different route? Does the music stop while the drum is airborne?",
+      "repair": "Align the stripe to the approved opener in the edit. Keep the live skimmer lower than the cyan path and the throw against a clear patch of water.",
+      "refs": []
+    },
+    {
+      "id": "s07",
+      "name": "Your turn, Moss",
+      "seconds": 4,
+      "anchor": "The ivory drum with a cobalt stripe descends from the upper left toward the forked left cradle of an oxblood cargo rig. Moss looks straight up between mustard ear defenders. The skimmer is small on the bank above.",
+      "action": "The drum lands. Moss closes the cradle under both black loops as the suspension dips. On the rebound his eyes find the Shutter. He rolls his broad right shoulder forward and takes a heavy first step.",
+      "camera": "Follow the falling drum straight to contact. Ride the suspension bounce around Moss's right shoulder into a low player view. Stay with his step while Iri rides out above.",
+      "exit": "Moss's ear defender edges the left of frame. His broad shoulder points at the center ivory lobe ahead. The blue drum sits secure in the left cradle.",
+      "sound": "Let the first half of the fall play dry. A two-part metal catch and a long suspension squeak bring the beat back. His first step lands on it.",
+      "check": "Does the point of control change at the catch? Can we feel the rig settle and see that Moss owns the next move?",
+      "repair": "Hold the falling drum against dark water. Begin the shoulder move only after the left cradle has taken the weight.",
+      "refs": []
+    },
+    {
+      "id": "s08",
+      "name": "A shoulder's worth of sea",
+      "seconds": 5,
+      "anchor": "Moss faces the huge three-lobed ivory Shutter from his oxblood rig. A mustard ear defender fills the near corner. The center lobe meets the water ahead. The ivory drum with a cobalt stripe rests in the left cradle.",
+      "action": "One rig step plants. The second drives the right shoulder into the broad center lobe. The rig squats, then holds the lobe up. A wedge of blue water widens underneath until Fen's teal bow and white scarf show through.",
+      "camera": "Look over Moss's right shoulder from rig height. Hold on contact as the gap widens. The wet stripe rising on the lobe shows how far he has lifted it.",
+      "exit": "The right shoulder holds steady. Fen's white scarf flutters through the opening, just beyond the drum in Moss's left cradle.",
+      "sound": "Two heavy steps, a rubber shoulder pad squeal, a low gate groan. The ferry wheel starts clicking on the far side.",
+      "check": "Does Moss make the water gap with his right shoulder, keep the drum in his left cradle and expose a passage wide enough for the ferry?",
+      "repair": "Lock the outer lobes. Raise the center lobe against a still waterline. Wait for blue water to appear before Fen edges into view.",
+      "refs": []
+    },
+    {
+      "id": "s09",
+      "name": "Pass to port",
+      "seconds": 4,
+      "anchor": "Moss braces the gate above a narrow band of water. His left cradle and striped drum fill the left edge. Fen, in a white triangular scarf, reaches from the teal hydrofoil on the right. Two black loops stand clear.",
+      "action": "Moss tips the cradle a handspan. Fen catches the leading loop, tucks the sealed drum into the cockpit pocket and drops a hand to the wheel. Her eyes cut toward the gap as the bow begins to swing.",
+      "camera": "Start with both players in profile and the short pass in the center. Cross to the ferry with the drum and settle over Fen's shoulder as she sets the wheel.",
+      "exit": "The white scarf lifts toward screen left. Seen past Fen, the triangular gap is straight ahead of the swinging teal bow.",
+      "sound": "Metal slides on the cradle. Fen lets out an audible breath on the catch. The wheel ratchet takes the rig's rhythm.",
+      "check": "Can we see one hand catch one loop? Does the view stay with Fen after Moss lets go?",
+      "repair": "Bring the rail and cockpit closer together. Hold the drum on the blue-water background until Fen's fingers close around the black loop.",
+      "refs": []
+    },
+    {
+      "id": "s10",
+      "name": "Broadside through",
+      "seconds": 4,
+      "anchor": "Fen's teal hydrofoil enters from left under the ivory gate. Her white scarf streams out of the cockpit. Blue-black hounds brace on two floating pontoons along the near edge of the opening.",
+      "action": "Fen throws her weight onto her outside foot and spins the wheel. The ferry yaws almost broadside while its momentum carries it right through the gap. A curling wake hits the pontoons in succession and rolls the hounds off them.",
+      "camera": "Take a high three-quarter view from the near pier. Keep the boat's flat stern and both pontoon edges in frame so the direction of travel remains clear as the bow swings.",
+      "exit": "Both pontoons have tipped. The teal stern is still a short distance inside the gate, sliding toward the brighter landing.",
+      "sound": "The foil hiss rises into a long scrape of water. Two pontoon hinges clap and two hounds splash down a beat apart.",
+      "check": "Does the ferry travel right while its bow swings sideways? Does its wake reach each pontoon before its hound falls?",
+      "repair": "Keep the camera fixed. Give the wake a clear strip of water to cross and stagger the two pontoon tips.",
+      "refs": []
+    },
+    {
+      "id": "s11",
+      "name": "The ladle calls it",
+      "seconds": 3,
+      "anchor": "The noodle seller waits at the rail with her brass ladle poised above the pot. The porter in a striped apron and the child in the oversized cap lean out beside her. The last corner of Fen's teal stern is still beneath the gate.",
+      "action": "The seller knocks twice. The porter draws breath. The teal stern clears the ivory edge in the same frame. The child springs up first, the porter slaps the rail and the rest of the landing answers the seller in rhythm.",
+      "camera": "Lock the view at counter height. Keep the ladle close at left and the edge of the gate in a clear opening between the watching faces on the right.",
+      "exit": "The seller lifts her ladle like a conductor and laughs. The child stands on tiptoe, both hands off the rail.",
+      "sound": "Two distinct ladle knocks, with a small gap between. Only after the stern clears, the child gives a whoop and the dock answers with two claps and a cheer.",
+      "check": "Can we count two knocks and see the stern clear before the first reply? Do the seller, porter and child each have their own reaction?",
+      "repair": "Frame the stern against open water and keep the three faces still for both knocks. Delay the crowd track to the first frame of daylight behind the stern.",
+      "refs": []
+    },
+    {
+      "id": "s12",
+      "name": "The other eye",
+      "seconds": 5,
+      "anchor": "At water level Fen coasts in the foreground with one hand on her teal wheel. Her white scarf catches the last blue light. Three small blocks of dark district windows rise beyond her. A second, unlit tower stands across the channel.",
+      "action": "The nearest block comes on amber. The next block takes it up, then the far hill. Across the channel a second giant square eye rotates toward the boat. Fen follows its movement with her eyes, turns her shoulders to face it and holds.",
+      "camera": "Use a locked, layered three-quarter portrait. Keep Fen and the far tower visible on opposite sides. Reserve a broad patch of quiet sky above the glowing blocks for the final objective.",
+      "exit": "Hold Fen facing the second eye against the newly lit district for the final two seconds. Add HOLD THE HARBOR in the clear sky in post.",
+      "sound": "Three little waves of window relays recede uphill. Let the cheering travel across the water. One distant mechanical clack draws Fen's attention, then her scarf flaps in the quiet.",
+      "check": "Do the lights come back one block at a time? Does the second tower turn before Fen faces it? Is HOLD THE HARBOR readable for two full seconds?",
+      "repair": "Mask three groups of windows in post and bring them up in sequence. Extend the settled final pose under the objective if the tower turn runs long.",
+      "refs": []
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+# Takecraft · AI Hunter
+
+[Open the studio](https://bytedance-assignment.vercel.app) · [Director’s moodboard](https://bytedance-assignment.vercel.app/moodboard)
+
+A film workflow builder with a 48-second portrait game teaser as its sample project. The opening view leads to the pilot, a twelve-shot cut and the public moodboard. The sample loads without credentials.
+
+## Run locally
+
+Use Node 22 or later. Run `npm ci`, then `npm run dev`. Run `npm test` and `npm run build` for release checks. Vercel serves the Vite site and the server function in `api/studio.js`.
+
+## Make a film
+
+1. Use **Projects → New film** to enter the concept, aspect ratio, runtime, look and sound. In the workspace mood board, add inspiration images or ask the director to research references when planning the cut.
+2. In the AI Hunter example, open **By a heel**, the text-only pilot. Expand **Model prompt and references** for the Seedream color key. **Generate take → Text only** tries a Seedance motion interpretation. The illustrated study in the interface and the publisher thumbnails are display elements. Neither is attached to generation requests.
+3. Review each output. An approved Seedream key or a saved frame from a Seedance take can become a continuity reference. For files generated outside the studio, choose the provider when importing a take or editing an uploaded image, then approve the image before assigning it. Public reference links and ordinary uploads remain inspiration in AI Hunter.
+4. Compare takes, record what missed, select a pilot and approve it for a batch. Independent shots run two at a time. A shot with an earlier take assigned as a dependency waits for the selected parent. The notebook records prompts, attempts, review decisions, generated media and work sessions.
+5. In Sound, use the cue sheet to place voice, Foley and a full mix. Import a licensed Suno track if needed. Export the complete H.264/AAC film in the browser after selecting the takes. Export the project package to move your local media and decisions to another browser.
+
+## Update the moodboard
+
+The public board shows the treatment, source trailers, palette, sound study and approved production media. **Pin to board** adds a saved Seedream image or Seedance take to the local preview on this device. Use **Mood board → Export board selections** to download the reviewed set. To publish that set for everyone, run:
+
+```sh
+python3 scripts/apply-board.py /path/to/ai-hunter-board.zip
+```
+
+Review and commit the files under `public/board/`, then deploy. The release contains selected media, titles and provider names. Project notes, keys and signed provider URLs stay outside it.
+
+## Connections
+
+Visitors can use their own provider keys in Connections. Keys stay in tab memory until refresh and are sent to the server only for the selected provider. OpenAI Responses plans and reviews shots, Seedream creates stills, Seedance generates footage and ElevenLabs supplies audio. Keys for an individually operated studio can also be configured server-side with an access code. Keep the assignment credential in the private production workspace. Browser data lives in IndexedDB and each visitor starts with a separate copy.
