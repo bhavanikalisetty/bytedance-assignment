@@ -1,165 +1,106 @@
-import "./style.css";
-import "./art-direction.css";
-import "./moodboard.css";
-import "./creator.css";
-import "./board-edition.css";
-import {
-  brand,
-  filmPoster,
-  filmStills,
-  posterAlt,
-  posterCaption,
-  releaseUrl,
-} from "./release.js";
-import { sources, chapters } from "./references.js";
-import { playPulse } from "./pulse.js";
-import { get, src } from "./media.js";
-import { loadCore } from "./load-core.js";
-const root = document.getElementById("direction");
-const esc = (v) =>
-  String(v ?? "").replace(
-    /[&<>"']/g,
-    (c) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-        c
-      ],
-  );
-async function start() {
-  const [fr, mr] = await Promise.all([
-    fetch("/ai-hunter.json"),
-    fetch("/board/selections.json"),
-  ]);
-  if (!fr.ok || !mr.ok) throw Error("Could not load the board.");
-  const f = await fr.json(),
-    media = await mr.json();
-  const video = releaseUrl("ai-hunter.mp4");
-  const pdf = releaseUrl("treatment.pdf");
-  const making = releaseUrl("making-of.pdf");
-  const productionFrames = filmStills
-    .map(
-      (still) =>
-        `<button class="still-tile" data-still="${releaseUrl(still.name)}" type="button"><img src="${releaseUrl(still.name)}" alt="${esc(still.title)} · ${esc(still.note)}" loading="lazy"><span><strong>${esc(still.title)}</strong><small>${esc(still.note)}</small></span></button>`,
-    )
-    .join("");
-  const heroVisual = filmPoster
-    ? `<div class="board-key"><img src="${filmPoster}" alt="${esc(posterAlt)}"><span>${esc(posterCaption)}</span></div>`
-    : '<div class="core-stage"><core-view></core-view><div class="core-legend"><span>Quest drum · Material study</span><span>Drag to turn</span></div></div>';
-  const colorBar = f.palette
-    .map(
-      (c) =>
-        `<span style="background:${/^#[0-9a-f]{6}$/i.test(c.hex) ? c.hex : "#bbb"}"></span>`,
-    )
-    .join("");
-  root.innerHTML = `<header class="board-bar"><a href="/" class="brand-link" aria-label="Takecraft home">${brand}</a><nav aria-label="Moodboard sections"><a href="#sequence">Sequence</a><a href="#influences">References</a><a href="#palette">Palette</a></nav><a class="studio-link" href="/">Create a film</a></header>
-  <div class="board-page"><section class="board-lead"><div class="lead-text"><p class="board-kicker">Director’s moodboard</p><h1>AI <em>HUNTER</em></h1><h2>Steal the uranium.</h2><p>The harbor AI remembers every turn Iri makes. She breaks the pattern by throwing the stolen core to Moss. When it changes hands, so does the player.</p><div class="specs"><span>9:16</span><span>48 seconds</span><span>Game teaser</span></div><div class="lead-actions">${video ? '<a class="btn primary" href="#film">Watch the teaser</a>' : '<a class="btn primary" href="#sequence">Explore the sequence</a>'}<a class="underlink" href="/?example=ai-hunter">Open example project</a></div></div>${heroVisual}</section>
-  ${video ? `<section id="film" class="screening"><div><p class="board-kicker">The film</p><h2>AI Hunter</h2><p>Iri rides. Moss catches. Fen takes the wheel.</p><a href="${video}" download>Download MP4</a></div><video controls playsinline preload="metadata" ${filmPoster ? 'poster="' + (releaseUrl("vault.webp") || filmPoster) + '"' : ""} aria-label="AI Hunter game teaser"><source src="${video}" type="video/mp4"></video></section>` : ""}
-  <section id="production" ${productionFrames || media.length ? "" : "hidden"}><div class="sect-title"><h2>Frames and design keys</h2><span id="count"></span></div>${productionFrames ? '<div class="production-grid">' + productionFrames + "</div>" : ""}<div class="frame-grid" id="selections"></div><div id="own-selects"></div></section>
-  <section id="sequence"><div class="sect-title"><h2>The handoff</h2><span>Sequence / 48 sec</span></div><div class="sequence-layout"><div class="cast-rail"><h3>Who has the core?</h3><div><strong>Iri</strong><span>Courier / skimmer</span></div><div><strong>Moss</strong><span>Dock worker / cargo rig</span></div><div><strong>Fen</strong><span>Ferry pilot / hydrofoil</span></div></div><div class="chapters">${chapters.map((c, i) => `<details class="chapter" ${i === 0 ? "open" : ""}><summary><time>${c.range}s</time><strong>${c.title}</strong></summary><p>${c.note} <a href="/?shot=${c.shot}">Shot directions</a></p></details>`).join("")}</div></div></section>
-  <section id="influences"><div class="sect-title"><h2>Visual references</h2><span>Official trailers</span></div><div class="source-grid">${sources.map((s) => `<a class="source-tile" href="https://www.youtube.com/watch?v=${s.id}${s.time ? "&t=" + s.time + "s" : ""}" target="_blank" rel="noreferrer"><div class="poster"><img loading="lazy" src="https://i.ytimg.com/vi/${s.id}/maxresdefault.jpg" alt="${s.title} official trailer thumbnail"><span class="play-mark" aria-hidden="true">▶</span></div><div class="source-info"><small>${s.focus}</small><h3>${s.title}</h3><p>${s.note}</p><span class="source-studio">${s.studio}</span></div></a>`).join("")}</div><div class="artist-links"><a href="https://www.instagram.com/tiffaniemangart/" target="_blank" rel="noreferrer">Tiffanie Mang’s color studies</a><a href="https://www.instagram.com/hoekstraart/" target="_blank" rel="noreferrer">Get Jiro! art direction</a><a href="https://www.rockstargames.com/VI" target="_blank" rel="noreferrer">GTA VI street life</a></div></section>
-  <div class="board-split"><section id="palette"><div class="sect-title"><h2>Harbor palette</h2></div><p class="palette-note">Warm windows mark the living harbor. The machine replays its memory in cyan. A cobalt stripe lets the player follow the core between hands.</p><div class="palette-ribbon" aria-hidden="true">${colorBar}</div><div class="color-grid">${f.palette.map((c) => `<div><i style="background:${/^#[0-9a-f]{6}$/i.test(c.hex) ? c.hex : "#111111"}"></i><b>${esc(c.name)}</b><small>${esc(c.hex)}</small></div>`).join("")}</div></section>
-  <section><div class="sect-title"><h2>Sound &amp; movement</h2></div><div class="soundcard"><span class="overline">${releaseUrl("harbor-mix.m4a") ? "Final mix / 150 BPM" : "Original rhythm study / 144 BPM"}</span><h3>Two knocks in the crowd.</h3><p>Iri’s mirror rings twice. A seller copies it with her ladle. Across the water, the crowd picks up the rhythm. The bass drops out for the throw and returns under Moss’s catch.</p>${releaseUrl("harbor-mix.m4a") ? '<audio controls preload="none" aria-label="The wake, ladle and crowd from the final mix" src="/film/harbor-mix.m4a"></audio>' : '<button id="pulse" type="button" aria-pressed="false">Play rhythm study</button>'}</div>${filmPoster ? '<details class="prop-study"><summary>Inspect the quest drum</summary><p>Its cobalt stripe stays visible as Iri passes the drum to Moss. Drag the model or use the left and right arrow keys.</p><div class="core-stage" id="prop-stage"></div></details>' : ""}</section></div>
-  <section class="print-treatment"><h1>${esc(f.title)}</h1><h2>${esc(f.mission)}</h2><p>48 seconds · 9:16 · Original game teaser</p><h3>Story</h3><p>${esc(f.treatment)}</p><h3>Look and sound</h3><p>${esc(f.look)}</p><p>${esc(f.sound)}</p><h3>References</h3>${sources.map((x) => `<p><b>${esc(x.title)}</b> · ${esc(x.focus)}. ${esc(x.note)}</p>`).join("")}<div class="print-colors">${f.palette.map((c) => `<span style="border-top:10px solid ${c.hex}">${esc(c.name)}</span>`).join("")}</div></section>
-  <footer><span>AI Hunter · Bhavani Kalisetty</span><div>${pdf ? '<a class="btn small" href="' + pdf + '" download>Download treatment</a>' : '<button class="small" type="button" id="print-treatment">Print treatment</button>'}${making ? '<a class="btn small" href="' + making + '" download>Download making-of</a>' : ""}${releaseUrl("production-log.json") ? '<a href="/film/production-log.json" download>Download prompts &amp; take notes</a>' : ""}<a href="/?shot=s04">Open the hound pilot</a></div></footer></div>
-  <dialog id="still-view" aria-label="Production still"><form method="dialog"><button aria-label="Close image">Close</button></form><img alt=""><p></p></dialog>`;
-  const viewer = document.getElementById("still-view");
-  root.querySelectorAll("[data-still]").forEach((button) =>
-    button.addEventListener("click", () => {
-      const image = viewer.querySelector("img");
-      image.src = button.dataset.still;
-      image.alt = button.querySelector("img").alt;
-      viewer.querySelector("p").textContent =
-        button.querySelector("strong").textContent;
-      viewer.showModal();
-    }),
-  );
-  document.querySelectorAll(".poster img").forEach((im) => {
-    im.addEventListener("error", () => {
-      im.hidden = true;
-    });
-  });
-  const selections = document.querySelector("#selections");
-  const count = media.length + filmStills.length;
-  document.querySelector("#count").textContent = count
-    ? count + (count === 1 ? " select" : " selects")
-    : "";
-  const display = (host, m, url) => {
-    const fig = document.createElement("figure");
-    const el = document.createElement(m.kind === "video" ? "video" : "img");
-    if (m.kind === "video") {
-      el.controls = true;
-      el.playsInline = true;
-      el.preload = "metadata";
-    } else el.alt = m.title;
-    el.src = url;
-    const label = document.createElement("figcaption");
-    label.textContent = [m.shot, m.provider, m.title]
-      .filter(Boolean)
-      .join(" · ");
-    fig.append(el, label);
-    host.append(fig);
-  };
-  for (const m of media)
-    if (/^\/board\/media\/[a-zA-Z0-9_.-]+$/.test(m.file))
-      display(selections, m, m.file);
-  let stop;
-  const btn = document.querySelector("#pulse");
-  if (btn) btn.onclick = () => {
-    if (stop) {
-      stop();
-      return;
-    }
-    btn.textContent = "Stop rhythm study";
-    btn.setAttribute("aria-pressed", "true");
-    stop = playPulse(() => {
-      stop = null;
-      btn.textContent = "Play rhythm study";
-      btn.setAttribute("aria-pressed", "false");
-    });
-  };
-  window.addEventListener("pagehide", () => stop?.(), { once: true });
-  document
-    .querySelector("#print-treatment")
-    ?.addEventListener("click", () => window.print());
-  const propStudy = document.querySelector(".prop-study");
-  propStudy?.addEventListener("toggle", () => {
-    if (propStudy.open && !propStudy.querySelector("core-view")) {
-      document
-        .getElementById("prop-stage")
-        .append(document.createElement("core-view"));
-      loadCore();
-    }
-  });
-  loadCore();
-  try {
-    const id = await get("prefs", "huntBoardProject");
-    const p = id ? await get("projects", id) : null;
-    const locals = p
-      ? [...p.assets, ...p.takes].filter((a) => a.boardPin && a.blob)
-      : [];
-    if (locals.length) {
-      document.getElementById("production").hidden = false;
-      const local = document.querySelector("#own-selects");
-      local.innerHTML =
-        '<h3>Selections on this device</h3><div class="frame-grid"></div>';
-      const grid = local.lastElementChild;
-      for (const a of locals) {
-        display(
-          grid,
-          {
-            title: a.name || a.label,
-            provider: a.provider || a.source || "Seedance",
-            kind: a.kind === "image" ? "image" : "video",
-            shot: a.shot,
-          },
-          await src(a),
-        );
-      }
-    }
-  } catch {
-    /* The published board also works without browser storage. */
+import "@fontsource-variable/dm-sans";
+import "./pier-nine.css";
+import production from "./pier-nine-production.json";
+
+const assets = "/pier-nine/";
+const still = (name, alt, extra = "") => `<img src="${assets}${name}.webp" alt="${alt}" ${extra}>`;
+const html = (value) => String(value).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const sources = [
+  { title: "KPop Demon Hunters", credit: "Sony Pictures Animation · Netflix", url: "https://www.youtube.com/watch?v=AzCAwdp1uIQ", images: [["kpop-group","Three dancers drop to different heights in front of a stadium crowd"],["kpop-crowd","Three concertgoers lean into the same cheer"]], note: "At 0:06 the three performers move on one count. At 1:22 the cut finds three fans leaning together. Kit and Tala share the saber handoff in one frame. Later, a porter gets his own decision to make." },
+  { title: "Blade Runner 2099", credit: "Prime Video", url: "https://www.youtube.com/watch?v=vfTiEyJTcjU", images: [["blade-street","Pedestrians cross a car’s headlights in a wet industrial street"],["blade-workroom","A figure passes between occupied worktables and a backlit wall of drawers"]], note: "Bhavani picked the headlamps in the rain and the people working in silhouette. The blue sedan passes occupied, amber-lit stalls. Through the windscreen, the hunter cuts across both lanes of light." },
+  { title: "Get Jiro!", credit: "Adult Swim · Color studies supplied by Bhavani", url: "https://www.youtube.com/watch?v=n2QmYdw9aJk", artists: true, images: [["jiro-counter","Sunlight cuts across an illustrated kitchen counter"],["jiro-city","A figure leans over an edge against an orange city sky"]], note: "A band of sunlight can describe a whole counter. The supplied color script and city layouts gave each space a readable shape. In our harbor, warm shop arches separate the two levels of the chase." },
+  { title: "Grand Theft Auto VI", credit: "Rockstar Games · Trailer 2", url: "https://www.rockstargames.com/newswire/article/3928aaa9471o3a/grand-theft-auto-vi-watch-trailer-2-now", images: [["gta-street","A neighborhood seen from a roof with traffic on the street below"],["gta-life","A performer and clubgoers under stage lights"]], note: "Bhavani described hearing music from a vehicle as it passes. The point was distance. Rain lands close on the car roof, the market slips behind it, and the dock crowd comes forward when the crew reaches the ferry." }
+];
+
+const studies = [
+  ["saber-reference","KPop Demon Hunters","The weapon reads in silhouette from hand to curved tip."],
+  ["saber-sweep","KPop Demon Hunters","The bright edge stays legible through the swing."],
+  ["blade-sun","Blade Runner 2099","Two vehicles cross the sun at different depths."],
+  ["blade-towers","Blade Runner 2099","A single small craft gives the offshore towers their scale."],
+  ["blade-water","Blade Runner 2099","A city’s light barely reaches the blue water."],
+  ["blade-interior","Blade Runner 2099","A cold monitor holds the eye in a room of yellow panels."],
+  ["jiro-alley","Get Jiro!","Street cables lead into a single lit window."],
+  ["jiro-shaft","Get Jiro!","Repeating landings draw the eye up a shaft."],
+];
+const revisions = [
+  {old:"early-hud", oldAlt:"The old HARBOR AI training replay title card", current:"direct-grip", currentAlt:"Kit takes the amber core", title:"Put the objective in Kit’s hand", text:"The training replay and quest banners covered the action. Bhavani moved the theft inside the AI training hall. Kit takes the core, zips it into his bag and carries it to the ferry."},
+  {old:"early-hound", oldAlt:"Earlier mechanical hound with an awkward rear leg", current:"strike", currentAlt:"The human-faced marshal reaches the sedan", title:"Give the pursuer a move", text:"A mechanical dog with a broken leg silhouette gave the crew little to react to. The new hunter takes the shorter route over the arches and throws a punch as Bo drives past."},
+  {old:"saber-reference", oldAlt:"A long curved energy blade in the supplied KPop Demon Hunters reference", current:"saber", currentAlt:"Tala with a fully expanded blue crescent over the windshield", oldLabel:"Blade reference · Netflix", title:"Let the saber fill the frame", text:"The compact hilt fits through the window. Once Tala has it outside, an icy blue blade opens to the length of her body. The bright outer curve stays visible against the wet metal."},
+  {old:"early-clock", oldAlt:"An earlier skate sequence under a giant clock with a floating brass piece", current:"exchange", currentAlt:"Kit passes the saber up to Tala", title:"Show where the saber came from", text:"A brass board appeared halfway through the clock-tower test. In this cut the hilt rides inside the car. Kit passes it through the window and Tala takes it on the roof."},
+  {old:"guided-grip", oldAlt:"First-frame guided version of the amber core pickup", current:"direct-grip", currentAlt:"The text-only version of Kit lifting the core", title:"Let Seedance invent the opening", text:"Both four-second tests used the same written prompt. The Seedream starting frame gave the street richer detail. Bhavani preferred the grip, rain, training hall and pursuing figure in the text-only take. We cut away before its door closed by itself.", compare:true}
+];
+const beats = [
+  ["bo","Bo","Waits with the engine running."],["kit","Kit","Gets the core into the car."],["exchange","Tala","Takes the saber on the roof."],["rollover","The quay","The second wave ends the drive."],["locals","The dockworkers","Hold the curtain until the last runner clears it."],["ferry","The ferry","The lights answer from across the water."]
+];
+const figure = ([file,alt]) => still(file,alt,'loading="lazy" decoding="async"');
+const movieButton = (label="Watch trailer") => `<button class="watch" data-movie="AI-Hunter-Pier-Nine.mp4"><span aria-hidden="true">▶</span>${label}</button>`;
+document.querySelector("#direction").innerHTML = `
+<header class="site-head"><div class="wrap head-inner"><a class="wordmark" href="/">Takecraft</a><nav aria-label="Studio"><a href="/">Create a film</a><a href="/moodboard" aria-current="page">Moodboard</a></nav></div></header>
+<div class="wrap">
+  <section class="lead" id="film" aria-labelledby="title">
+    <div class="lead-copy"><p class="eyebrow">Director’s moodboard</p><h1 id="title">AI Hunter</h1><h2>Pier Nine</h2><p class="logline">Kit steals the core. Bo has the car moving before Tala can get inside. At the end of the quay, a ferry full of people is waiting in the dark.</p>
+    ${movieButton()}<div class="spec">Game teaser <span>·</span> 45 seconds <span>·</span> 9:16</div></div>
+    <button class="triptych" data-movie="AI-Hunter-Pier-Nine.mp4" aria-label="Play AI Hunter: Pier Nine with sound">${still("kit","Kit with the wet amber core")}${still("fight","Tala confronts the hunter on the car roof")}${still("ferry","The escape at Pier Nine")}</button>
+  </section>
+  <nav class="chapters" aria-label="Moodboard sections"><a href="#references">References</a><a href="#changes">What changed</a><a href="#sequence">The sequence</a><a href="#making">Making of</a></nav>
+  <section class="board-section" id="references"><div class="section-head"><h2>References</h2><p>The images Bhavani brought to the cut, and where their influence shows up on screen.</p></div>
+  <div class="ref-grid">${sources.map(s=>`<article class="ref"><a class="ref-visual" href="${s.url}" target="_blank" rel="noreferrer" aria-label="Open ${s.title} source">${s.images.map(figure).join("")}</a><h3><a href="${s.url}" target="_blank" rel="noreferrer">${s.title}<span class="arrow" aria-hidden="true">↗</span></a></h3><small>${s.credit}${s.artists?' · <a href="https://www.instagram.com/tiffaniemangart/" target="_blank" rel="noreferrer">Tiffanie Mang ↗</a> · <a href="https://www.instagram.com/hoekstraart/" target="_blank" rel="noreferrer">Hoekstra ↗</a>':''}</small><p>${s.note}</p></article>`).join("")}</div></section>
+  <details class="more-studies"><summary>More frames from Bhavani’s reference board</summary><div class="study-grid">${studies.map(([f,source,caption])=>`<figure>${figure([f,caption])}<figcaption><b>${source}</b>${caption}</figcaption></figure>`).join("")}</div></details>
+  <section class="board-section" id="changes"><div class="section-head"><h2>What changed</h2><p>The specific takes and gestures Bhavani asked us to revisit.</p></div>
+  <article class="handoff-study"><div><h3>Pass it out the window</h3><p>The first pass made the hilt travel through the roof. The new camera sits outside the passenger door. Kit’s glove clears the frame, Tala takes the grip in open air, and only then does the blade light.</p></div><figure>${figure(["roof-error","Rejected close-up of a saber passing through the roof panel"])}<figcaption>Rejected handoff</figcaption></figure><figure>${figure(["handoff-study","Four consecutive stages of the corrected handoff outside the passenger window"])}<figcaption>Replacement Seedance take</figcaption></figure></article>
+  <div class="revision-grid">${revisions.map(r=>`<article class="revision"><div class="pair"><figure>${figure([r.old,r.oldAlt])}<figcaption>${r.oldLabel||"Earlier take"}</figcaption></figure><figure>${figure([r.current,r.currentAlt])}<figcaption>Selected cut</figcaption></figure></div><div><h3>${r.title}</h3><p>${r.text}</p>${r.compare?'<button class="text-button" data-movie="opening-comparison.mp4">Play both tests <span aria-hidden="true">↗</span></button>':''}</div></article>`).join("")}</div></section>
+  <section class="board-section" id="sequence"><div class="section-head"><h2>The sequence</h2><p>The car, the bag and the rain connect the training hall to the ferry.</p></div><div class="sequence">${beats.map(([f,n,d])=>`<figure>${figure([f,d])}<figcaption><b>${n}</b>${d}</figcaption></figure>`).join("")}</div></section>
+  <section id="pinned" hidden class="board-section"><div class="section-head"><h2>New selections</h2></div><div class="study-grid" id="pin-grid"></div></section>
+  <section class="reaction-study"><figure>${figure(["crew-reaction","Kit looks toward the roof while Bo grips the wheel"])}<figcaption>Inside the sedan</figcaption></figure><figure>${figure(["tala-reaction","Tala looks back over a wet shoulder"])}<figcaption>On the roof</figcaption></figure><div><h3>One hit, three reactions</h3><p>Kit looks up. Bo keeps both hands on the wheel. Tala looks back to see whether the hunter stayed down. The second wave catches them in that breath.</p></div></section>
+  <section class="board-section making" id="making"><div class="section-head"><h2>Making of</h2><p>Picture, sound and the decisions between takes.<br><a class="studio-link" href="/?example=pier-nine">Open the editable shot list ↗</a></p></div><div class="notes">
+  <details open><summary>How the trailer was cut</summary><p>The opening came from a text-only Seedance 2.5 take. For the chase, we saved individual frames from reviewed takes to carry the actors, sedan, bag and hunter into the next setup. The harness saved the exact prompt, model settings and reference roles for every request. It sampled the picture every eight frames. We inspected the grips, exits and landings before choosing which frame the next shot could inherit. Separate shots could render together from those reviewed frames.</p><p>The model rendered the motion, lighting and location sound. The final cut and stereo mix were assembled locally with Python and FFmpeg. The editor chose each frame, placed the names and title, arranged the score and timed voices, weather and effects to the picture. The editable studio copy includes the shot list and its reviewed visual references. The reference films appear only in this moodboard.</p><p>${html(production.summary)}</p><details><summary>Earlier production totals</summary><p>${html(production.archive)}</p></details></details>
+  <details><summary>Sound and the reference trailer</summary><p>We decoded Bhavani’s copy of the KPop Demon Hunters trailer. Around 0:11.87, its measured level jumps 11.8 dB into the fight. We used the change in level as a timing reference. Here the roof fight drops away to rain before the second group arrives.</p><p>Seedance supplied the instrument loop and sync sound. The score edit, additional bass and drums, room perspective and rain bed were built for this cut. Dock and market effects came from the project’s ElevenLabs sessions. The new radio and dock lines use local Kokoro voices.</p></details>
+  <details><summary>Shot prompts and edit decisions</summary>${production.shots.map(s=>`<div class="shot-note"><b>${html(s.name)}</b> <small>${html(s.windows||"")}</small><p>${html(s.edit)}</p><small>Inputs · ${html(s.controls||"")}</small><details><summary>Read generation prompt</summary><p class="prompt">${html(s.prompt)}</p></details></div>`).join("")}</details>
+  <details><summary>Walkthrough script</summary><ol><li>Play the opening with sound. “I wanted a co-op heist where you could tell who was driving, who held the core and who got left outside.”</li><li>Open References. “The concert trailer gave me group blocking and reaction shots. Blade Runner gave the port its weather. Get Jiro! gave me readable light. GTA gave me the sound of a street that keeps working.”</li><li>Play the two opening tests. “I picked the direct take for the human grip. Then I could pass a still of this exact car into the next shot.”</li><li>Pause on the handoff. “I asked for an object we could track from the car to the roof. The crew’s next move has to follow from what you just saw.”</li><li>Show a shot prompt and the generation count above. Return to Create a film to show the brief, shot list, take review and sound timeline.</li></ol></details></div></section>
+  <footer><span>AI Hunter · Pier Nine</span><a href="/">Create a film in Takecraft ↗</a></footer>
+</div>
+<dialog aria-labelledby="player-title"><div class="player-head"><strong id="player-title"></strong><a class="download" download>Download MP4</a><button class="close" aria-label="Close player">Close ×</button></div><video playsinline controls preload="none"></video></dialog>`;
+const dialog=document.querySelector("dialog");
+const video=dialog.querySelector("video");
+let trigger;
+document.addEventListener("click",event=>{
+  const button=event.target.closest("[data-movie]");
+  if(!button)return;
+  trigger=button;
+  dialog.querySelector("strong").textContent=button.dataset.movie==="opening-comparison.mp4"?"Opening tests · same prompt":"AI Hunter · Pier Nine";
+  video.src=assets+button.dataset.movie;
+  dialog.querySelector(".download").href=video.src;
+  video.muted=false;
+  dialog.showModal();
+  video.play().catch(()=>{ /* Native controls remain available. */ });
+});
+dialog.querySelector(".close").onclick=()=>dialog.close();
+dialog.addEventListener("click",event=>{if(event.target===dialog)dialog.close()});
+dialog.addEventListener("close",()=>{video.pause();video.removeAttribute("src");video.load();trigger?.focus()});
+const pins = document.querySelector("#pin-grid");
+function addPin(item, url, local) {
+  const fig=document.createElement("figure"), media=document.createElement(item.kind==="video"?"video":"img");
+  media.src=url;
+  if(item.kind==="video"){media.controls=true;media.playsInline=true;media.preload="metadata";}
+  else {media.alt=item.title||item.name||"Selected production frame";media.loading="lazy";}
+  const caption=document.createElement("figcaption");
+  caption.textContent=[local?"On this device":"Published selection",item.title||item.name||item.label,item.provider].filter(Boolean).join(" · ");
+  fig.append(media,caption);pins.append(fig);document.querySelector("#pinned").hidden=false;
+}
+async function showPublishedPins() {
+  const res=await fetch("/board/selections.json");
+  if(!res.ok)return;
+  for(const item of await res.json())if(/^\/board\/media\/[a-zA-Z0-9_.-]+$/.test(item.file))addPin(item,item.file,false);
+}
+async function showDevicePins() {
+  const {get,src}=await import("./media.js");
+  const ids=await Promise.all(["pierNineProject","huntBoardProject"].map(key=>get("prefs",key)));
+  for(const id of new Set(ids.filter(Boolean))){
+    const project=await get("projects",id);
+    for(const item of [...(project?.assets||[]),...(project?.takes||[])])
+      if(item.boardPin&&item.blob)addPin(item,await src(item),true);
   }
 }
-start().catch(() => {
-  root.innerHTML =
-    '<p class="loading">The board could not load. <a href="/moodboard">Reload</a> or <a href="/">open the studio</a>.</p>';
-});
+// The film and reference gallery are independent of device storage.
+Promise.allSettled([showPublishedPins(),showDevicePins()]);

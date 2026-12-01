@@ -21,7 +21,7 @@ export function shotPrompt(film, shot, refs = []) {
     "Movement: " + shot.action,
     "Camera: " + shot.camera,
     "End pose: " + shot.exit,
-    "Single uninterrupted shot. Leave lettering and HUD for the edit.",
+    shot.coverage || "Single uninterrupted shot. Leave lettering and HUD for the edit.",
   ];
   return parts.filter(Boolean).join("\n");
 }

@@ -2,7 +2,7 @@
 
 [Open the studio](https://bytedance-assignment-bhavani.vercel.app) · [Director’s moodboard](https://bytedance-assignment-bhavani.vercel.app/moodboard)
 
-A film workflow builder with a 48-second portrait game teaser as its sample project. The creator opens on a new film brief. The public moodboard opens the twelve-shot example and its hound pilot. Existing projects stay in the browser.
+Takecraft opens on a film brief. The Pier Nine moodboard contains the 45-second game teaser, the supplied visual references, the opening comparison, the generation prompts and the recording walkthrough. [Open the Pier Nine shot list](https://bytedance-assignment-bhavani.vercel.app/?example=pier-nine) to make an editable copy with selected continuity frames in your browser.
 
 ## Run locally
 
@@ -18,7 +18,7 @@ Use Node 22 or later. Run `npm ci`, then `npm run dev`. Run `npm test` and `npm 
 
 ## Update the moodboard
 
-The public board shows the treatment, source trailers, palette, sound study and approved production media. **Pin to board** adds a saved Seedream image or Seedance take to the local preview on this device. Use **Mood board → Export board selections** to download the reviewed set. To publish that set for everyone, run:
+The public board pairs the source images with the director’s decisions. The finished film and its stills live in `public/pier-nine/`. **Pin to board** adds a saved Seedream image or Seedance take to the local preview on this device. Use **Mood board → Export board selections** to download the reviewed set. To publish that set for everyone, run:
 
 ```sh
 python3 scripts/apply-board.py /path/to/ai-hunter-board.zip

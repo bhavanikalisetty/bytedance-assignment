@@ -68,3 +68,18 @@ test("unfinished briefs and manually planned cuts can round-trip as editable pro
     /aspect ratio/,
   );
 });
+
+test("the Pier Nine shot list opens with its reviewed frames and preserves multi-camera direction", () => {
+  const publicRoot = new URL("../public/pier-nine/", import.meta.url);
+  const film = JSON.parse(readFileSync(new URL("shot-list.json", publicRoot), "utf8"));
+  assert.equal(validateFilm(film).duration, 45);
+  for (const shot of film.shots) {
+    for (const reference of shot.refs) {
+      assert.ok(readFileSync(new URL(reference + ".webp", publicRoot)).length > 0);
+    }
+    const prompt = shotPrompt(film, shot);
+    assert.ok(prompt.includes(shot.camera));
+    assert.ok(prompt.includes(shot.coverage));
+    assert.ok(!prompt.includes("Single uninterrupted shot."));
+  }
+});

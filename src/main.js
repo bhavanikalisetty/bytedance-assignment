@@ -120,6 +120,37 @@ function project(film) {
     nativeAudio: false,
   };
 }
+async function openPierNine() {
+  const savedId = await get("prefs", "pierNineProject");
+  const existing = savedId && await get("projects", savedId);
+  if (existing) return existing;
+  const response = await fetch("/pier-nine/shot-list.json");
+  if (!response.ok) throw Error("The Pier Nine shot list could not be loaded.");
+  const film = validateFilm(await response.json());
+  const draft = project(film);
+  const files = [...new Set(film.shots.flatMap((shot) => shot.refs))];
+  const captions = {
+    bo: "Bo at the wheel", kit: "Kit with the core", tala: "Tala at the window",
+    quay: "The upper market walkway", marshal: "The marshal",
+    exchange: "Tala receives the saber", rollover: "The overturned sedan",
+    bag: "The orange zipper", "direct-grip": "The amber core",
+  };
+  for (const name of files) {
+    const image = await fetch("/pier-nine/" + encodeURIComponent(name) + ".webp");
+    if (!image.ok) throw Error("A selected frame could not be loaded. Reopen the shot list to retry.");
+    const blob = await image.blob();
+    draft.assets.push({
+      id: name, name: captions[name] || name, note: "Frame from a reviewed Seedance take.",
+      kind: "image", provider: "Seedance", source: "Selected take", usable: true,
+      blob: await saveBlob(blob), sha256: await sha(blob),
+    });
+  }
+  draft.pierNineEdition = true;
+  draft.nativeAudio = true;
+  await put("projects", draft.id, draft);
+  await put("prefs", "pierNineProject", draft.id);
+  return draft;
+}
 async function demo() {
   const r = await fetch("/ai-hunter.json");
   if (!r.ok) throw Error("Example project is unavailable.");
@@ -209,7 +240,7 @@ function board() {
       btn("image", "Add references", "primary") +
         btn("copy", "Draft treatment") +
         btn("print", "Print / PDF") +
-        (p.huntEdition
+        ((p.huntEdition || p.pierNineEdition)
           ? '<a class="btn" href="/moodboard">View director’s board</a>' +
             ([...p.assets, ...p.takes].some((a) => a.boardPin)
               ? btn("boardrelease", "Export board selections", "small")
@@ -896,7 +927,7 @@ async function projectList() {
   );
 }
 function pinButton(a) {
-  return p.huntEdition &&
+  return (p.huntEdition || p.pierNineEdition) &&
     a.blob &&
     (a.providerId || ["Seedream", "Seedance"].includes(a.provider))
     ? btn(
@@ -1810,7 +1841,14 @@ async function init() {
   p = id ? await get("projects", id) : null;
   const params = new URLSearchParams(location.search);
   const target = params.get("shot");
-  if (target || params.get("example") === "ai-hunter") {
+  if (params.get("example") === "pier-nine") {
+    await acquireEditor();
+    p = await openPierNine();
+    await save();
+    onHome = false;
+    tab = "Shot list";
+    pick = p.film.shots[0].id;
+  } else if (target || params.get("example") === "ai-hunter") {
     await acquireEditor();
     onHome = false;
     if (!p?.huntEdition) {
