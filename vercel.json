@@ -19,6 +19,14 @@
   ],
   "rewrites": [
     {
+      "source": "/ai-film",
+      "destination": "/ai-film.html"
+    },
+    {
+      "source": "/making-of/walkthrough",
+      "destination": "/walkthrough.html"
+    },
+    {
       "source": "/create",
       "destination": "/index.html"
     },

@@ -1,6 +1,6 @@
 # ByteDance × Bhavani · AI Hunter
 
-[Open the workflow builder](https://bytedance-assignment-bhavani.vercel.app/create) · [Director’s moodboard](https://bytedance-assignment-bhavani.vercel.app/moodboard)
+[Watch the film](https://bytedance-assignment-bhavani.vercel.app/ai-film) · [Video walkthrough](https://bytedance-assignment-bhavani.vercel.app/making-of/walkthrough) · [Open the workflow builder](https://bytedance-assignment-bhavani.vercel.app/create) · [Director’s moodboard](https://bytedance-assignment-bhavani.vercel.app/moodboard)
 
 The builder opens on a film brief. The [AI Hunter project](https://bytedance-assignment-bhavani.vercel.app/project/ai-hunter) includes the final trailer, ten playable sequences, original prompts and the controls used for each shot. The [moodboard](https://bytedance-assignment-bhavani.vercel.app/moodboard) contains the 35-second trailer, treatment and original references. The [making-of](https://bytedance-assignment-bhavani.vercel.app/making-of) covers the opening tests, three shot repairs, sound mix and production log. [Open the AI Hunter shot list](https://bytedance-assignment-bhavani.vercel.app/create?example=ai-hunter-heist) to make an editable copy with selected continuity frames in your browser.
 

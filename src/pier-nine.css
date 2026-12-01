@@ -233,3 +233,13 @@ h3 { font-weight:740; letter-spacing:-.038em; line-height:1.12; }
 
 .early-studies {margin-top:14px}.early-studies summary {cursor:pointer;font-size:.9rem;font-weight:620}.early-studies figure {margin-top:12px}.early-studies img {width:100%;max-height:250px;object-fit:contain;background:#242728}.early-studies figcaption {font-size:.82rem;margin-top:3px;color:var(--muted)}
 @media print {.early-studies {display:none}}
+
+.walkthrough-preview { width: min(34vw, 340px); flex: none; }
+.walkthrough-preview video { width: 100%; height: auto; background: #171718; }
+.walkthrough-preview figcaption { margin-top: .4rem; color: var(--muted); font-size: .92rem; }
+.walkthrough-preview a { font-weight: 650; text-underline-offset: .18em; }
+@media (max-width: 620px) {
+  .note-intro:has(.walkthrough-preview) { flex-direction: column; align-items: flex-start; }
+  .walkthrough-preview { width: min(100%, 340px); }
+}
+@media print { .walkthrough-preview { display: none; } }

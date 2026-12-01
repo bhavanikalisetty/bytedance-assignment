@@ -8,7 +8,7 @@
 @media(max-width:650px) {
  .mast-inner {width:calc(100% - 36px);flex-wrap:wrap;gap:8px;padding-block:13px 8px}
  .mast .brand {font-size:1.125rem}
- .mast nav {gap:0}
+ .mast nav {gap:0;flex-wrap:wrap}
  .mast nav a {font-size:13px;padding:7px 9px}
 }
 @media(max-width:470px) {.mast nav {width:100%}.mast nav a:first-child {margin-left:-3px}}

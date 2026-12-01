@@ -29,7 +29,7 @@ export default defineConfig(({ mode }) => {
     },
     build: {
       rollupOptions: {
-        input: { studio: "index.html", project: "project.html", moodboard: "moodboard.html", makingOf: "making-of.html" },
+        input: { submission: "ai-film.html", walkthrough: "walkthrough.html", studio: "index.html", project: "project.html", moodboard: "moodboard.html", makingOf: "making-of.html" },
       },
     },
     optimizeDeps: { exclude: ["@ffmpeg/ffmpeg", "@ffmpeg/util"] },
@@ -40,6 +40,10 @@ export default defineConfig(({ mode }) => {
           server.middlewares.use((req, res, next) => {
             if (/^\/mo(?:o)?dboard\/?(?:\?|$)/.test(req.url))
               req.url = "/moodboard.html";
+            else if (/^\/ai-film\/?(?:\?|$)/.test(req.url))
+              req.url = "/ai-film.html";
+            else if (/^\/making-of\/walkthrough\/?(?:\?|$)/.test(req.url))
+              req.url = "/walkthrough.html";
             else if (/^\/making-of\/?(?:\?|$)/.test(req.url))
               req.url = "/making-of.html";
             else if (/^\/create\/?(?:\?|$)/.test(req.url))
