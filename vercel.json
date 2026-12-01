@@ -25,6 +25,10 @@
     {
       "source": "/modboard",
       "destination": "/moodboard.html"
+    },
+    {
+      "source": "/AI-Hunter-Catch-the-Uranium.mp4",
+      "destination": "/pier-nine/AI-Hunter-Pier-Nine.mp4"
     }
   ]
 }

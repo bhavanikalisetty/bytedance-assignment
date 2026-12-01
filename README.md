@@ -2,7 +2,7 @@
 
 [Open the studio](https://bytedance-assignment-bhavani.vercel.app) · [Director’s moodboard](https://bytedance-assignment-bhavani.vercel.app/moodboard)
 
-Takecraft opens on a film brief. The Pier Nine moodboard contains the 35-second game teaser, the supplied visual references, the opening comparison, the generation prompts and the recording walkthrough. [Open the Pier Nine shot list](https://bytedance-assignment-bhavani.vercel.app/?example=pier-nine) to make an editable copy with selected continuity frames in your browser.
+Takecraft opens on a film brief. The AI Hunter moodboard contains the 35-second game teaser, the supplied visual references, the opening comparison, the generation prompts and the recording walkthrough. [Open the AI Hunter shot list](https://bytedance-assignment-bhavani.vercel.app/?example=pier-nine) to make an editable copy with selected continuity frames in your browser.
 
 ## Run locally
 

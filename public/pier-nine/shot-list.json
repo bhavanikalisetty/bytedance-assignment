@@ -1,7 +1,7 @@
 {
-  "title": "AI Hunter · Pier Nine",
+  "title": "AI Hunter · Catch the Uranium",
   "brief": "Three people steal the core that powers an AI training hall. A human ferry needs it before the hunters reach the quay.",
-  "mission": "Get the core to Pier Nine.",
+  "mission": "Steal the uranium core and get it to the ferry.",
   "ratio": "9:16",
   "duration": 35,
   "treatment": "Tala misses the moving car. Kit boards with the core, then passes the saber through the window when a hunter cuts across the street. The crew drives him off. A second wave overturns the car. Dockworkers help all three reach the waiting ferry.",
@@ -211,10 +211,10 @@
       "seconds": 4,
       "anchor": "Kit runs through the awning with the bag.",
       "action": "Kit throws the satchel. The pilot catches it alone. Kit reaches the gangway first, Tala follows and Bo jumps through the ferry door last.",
-      "camera": "Follow the bag to the pilot’s hands. Go wide on the ramp, then close on Bo as he clears the door.",
+      "camera": "Cut on the flying satchel to a steady close-up of the pilot. Hold through first contact and the weight settling in her hands, then go wide on the ramp.",
       "exit": "The pilot holds the bag and Bo clears the ramp.",
       "sound": "Canvas lands, then three sets of feet on steel.",
-      "check": "The pilot catches the only satchel alone. Bo first appears on the gangway behind Tala. Follow his yellow jacket through the door.",
+      "check": "Check the pilot’s eyes, fingers and zipper at full resolution through contact. She catches the satchel alone. Bo first appears on the gangway behind Tala. Follow his yellow jacket through the door.",
       "repair": "Kit throws the satchel. The pilot catches it alone. Kit reaches the gangway first, Tala follows and Bo jumps through the ferry door last.",
       "refs": [
         "bag",
@@ -224,16 +224,16 @@
     },
     {
       "id": "s10",
-      "name": "Pier Nine",
+      "name": "Cast off",
       "coverage": "Use the camera positions and cuts described in the action. Leave lettering for the edit.",
       "seconds": 4,
       "anchor": "All three crew members have crossed onto the ferry.",
-      "action": "The pilot seats the core. The deck lights come up and the ferry clears the quay. Its wake holds under the title.",
+      "action": "The pilot seats the core. The deck lights come up and the ferry clears the quay. AI HUNTER and CATCH THE URANIUM appear above the moving ferry.",
       "camera": "Close on the socket, then across the harbor.",
       "exit": "The ferry lights reflect on the water.",
       "sound": "The motor and water outlast the drums.",
-      "check": "Let the lights come on before the title.",
-      "repair": "The pilot seats the core. The deck lights come up and the ferry clears the quay. Its wake holds under the title.",
+      "check": "Read AI HUNTER and CATCH THE URANIUM on a phone with the moving ferry visible beneath the lettering.",
+      "repair": "The pilot seats the core. The deck lights come up and the ferry clears the quay. AI HUNTER and CATCH THE URANIUM appear above the moving ferry.",
       "refs": [
         "direct-grip"
       ]

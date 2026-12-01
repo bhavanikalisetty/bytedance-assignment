@@ -34,14 +34,14 @@ const beats = [
   ["bo","Bo","Waits with the engine running."],["kit","Kit","Gets the core into the car."],["exchange","Tala","Takes the saber on the roof."],["rollover","The quay","The second wave ends the drive."],["locals","The dockworkers","Hold the curtain until the last runner clears it."],["ferry","The ferry","The lights answer from across the water."]
 ];
 const figure = ([file,alt]) => still(file,alt,'loading="lazy" decoding="async"');
-const movieButton = (label="Watch trailer") => `<button class="watch" data-movie="AI-Hunter-Pier-Nine.mp4?cut=kit-ferry"><span aria-hidden="true">▶</span>${label}</button>`;
+const movieButton = (label="Watch trailer") => `<button class="watch" data-movie="AI-Hunter-Pier-Nine.mp4?cut=catch-the-uranium"><span aria-hidden="true">▶</span>${label}</button>`;
 document.querySelector("#direction").innerHTML = `
 <header class="site-head"><div class="wrap head-inner"><a class="wordmark" href="/">Takecraft</a><nav aria-label="Studio"><a href="/">Create a film</a><a href="/moodboard" aria-current="page">Moodboard</a></nav></div></header>
 <div class="wrap">
   <section class="lead" id="film" aria-labelledby="title">
-    <div class="lead-copy"><p class="eyebrow">Director’s moodboard</p><h1 id="title">AI Hunter</h1><h2>Pier Nine</h2><p class="logline">Kit steals the core. Bo has the car moving before Tala can get inside. At the end of the quay, a ferry full of people is waiting in the dark.</p>
+    <div class="lead-copy"><p class="eyebrow">Director’s moodboard</p><h1 id="title">AI Hunter</h1><h2>Catch the Uranium</h2><p class="logline">Kit steals the core. Bo has the car moving before Tala can get inside. At the end of the quay, a ferry full of people is waiting in the dark.</p>
     ${movieButton()}<div class="spec">Game teaser <span>·</span> 35 seconds <span>·</span> 9:16</div></div>
-    <button class="triptych" data-movie="AI-Hunter-Pier-Nine.mp4?cut=kit-ferry" aria-label="Play AI Hunter: Pier Nine with sound">${still("kit","Kit with the wet amber core")}${still("fight","Tala confronts the hunter on the car roof")}${still("ferry","The escape at Pier Nine")}</button>
+    <button class="triptych" data-movie="AI-Hunter-Pier-Nine.mp4?cut=catch-the-uranium" aria-label="Play AI Hunter: Catch the Uranium with sound">${still("kit","Kit with the wet amber core")}${still("fight","Tala confronts the hunter on the car roof")}${still("ferry","The crew escapes on the ferry")}</button>
   </section>
   <nav class="chapters" aria-label="Moodboard sections"><a href="#references">References</a><a href="#changes">What changed</a><a href="#sequence">The sequence</a><a href="#making">Making of</a></nav>
   <section class="board-section" id="references"><div class="section-head"><h2>References</h2><p>The images Bhavani brought to the cut, and where their influence shows up on screen.</p></div>
@@ -58,7 +58,7 @@ document.querySelector("#direction").innerHTML = `
   <details><summary>Sound and the reference trailer</summary><p>We decoded Bhavani’s copy of the KPop Demon Hunters trailer. Around 0:11.87, its measured level jumps 11.8 dB into the fight. We used the change in level as a timing reference. The score dips under the grip and the saber ignition. The second wave breaks the rhythm with a wet skid.</p><p>The 150 BPM instrumental pairs an original three-note bass riff with break drums from Apple Loops. The rain, blade and gangway steps were mixed to picture alongside dock and skid effects from the project’s ElevenLabs sessions. All dialogue and camera audio were muted in the mix.</p></details>
   <details><summary>Shot prompts and edit decisions</summary>${production.shots.map(s=>`<div class="shot-note"><b>${html(s.name)}</b> <small>${html(s.windows||"")}</small><p>${html(s.edit)}</p><small>Inputs · ${html(s.controls||"")}</small><details><summary>Read generation prompt</summary><p class="prompt">${html(s.prompt)}</p></details></div>`).join("")}</details>
   <details><summary>Walkthrough script</summary><ol><li>Play the opening with sound. “I wanted a co-op heist where you could tell who was driving, who held the core and who got left outside.”</li><li>Open References. “The concert trailer gave me group blocking and reaction shots. Blade Runner gave the port its weather. Get Jiro! gave me readable light. GTA gave me the sound of a street that keeps working.”</li><li>Play the two opening tests. “I picked the direct take for the human grip. Then I could pass a still of this exact car into the next shot.”</li><li>Pause on the handoff. “I asked for an object we could track from the car to the roof. The crew’s next move has to follow from what you just saw.”</li><li>Show a shot prompt and the generation count above. Return to Create a film to show the brief, shot list, take review and sound timeline.</li></ol></details></div></section>
-  <footer><span>AI Hunter · Pier Nine</span><a href="/">Create a film in Takecraft ↗</a></footer>
+  <footer><span>AI Hunter · Catch the Uranium</span><a href="/">Create a film in Takecraft ↗</a></footer>
 </div>
 <dialog aria-labelledby="player-title"><div class="player-head"><strong id="player-title"></strong><a class="download" download>Download MP4</a><button class="close" aria-label="Close player">Close ×</button></div><video playsinline controls preload="none"></video></dialog>`;
 const dialog=document.querySelector("dialog");
@@ -68,7 +68,7 @@ document.addEventListener("click",event=>{
   const button=event.target.closest("[data-movie]");
   if(!button)return;
   trigger=button;
-  dialog.querySelector("strong").textContent=button.dataset.movie==="opening-comparison.mp4"?"Opening tests · same prompt":"AI Hunter · Pier Nine";
+  dialog.querySelector("strong").textContent=button.dataset.movie==="opening-comparison.mp4"?"Opening tests · same prompt":"AI Hunter · Catch the Uranium";
   video.src=assets+button.dataset.movie;
   dialog.querySelector(".download").href=video.src;
   video.muted=false;

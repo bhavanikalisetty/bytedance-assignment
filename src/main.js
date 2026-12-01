@@ -125,7 +125,7 @@ async function openPierNine() {
   const existing = savedId && await get("projects", savedId);
   if (existing) return existing;
   const response = await fetch("/pier-nine/shot-list.json");
-  if (!response.ok) throw Error("The Pier Nine shot list could not be loaded.");
+  if (!response.ok) throw Error("The AI Hunter shot list could not be loaded.");
   const film = validateFilm(await response.json());
   const draft = project(film);
   const files = [...new Set(film.shots.flatMap((shot) => shot.refs))];
