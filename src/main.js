@@ -1,6 +1,6 @@
 import "./style.css";
 import "./art-direction.css";
-import {loadCore} from "./load-core.js";
+import { loadCore } from "./load-core.js";
 import {
   emptyFilm,
   shotPrompt,
@@ -88,7 +88,7 @@ function event(kind, detail, extra = {}) {
 const save = async () => {
   await put("projects", p.id, p);
   await put("prefs", "active", p.id);
-  if(p.huntEdition) await put("prefs","huntBoardProject",p.id);
+  if (p.huntEdition) await put("prefs", "huntBoardProject", p.id);
 };
 function project(film) {
   return {
@@ -125,7 +125,9 @@ function coverImage(a, cls = "", alt = "") {
     ? `<img class="${cls}" data-asset="${attr(a.id)}" alt="${attr(alt || a.name)}">`
     : "";
 }
-const usableRef = a => !!a.usable && (!p.huntEdition || ["Seedream","Seedance"].includes(a.provider));
+const usableRef = (a) =>
+  !!a.usable &&
+  (!p.huntEdition || ["Seedream", "Seedance"].includes(a.provider));
 const refList = (s) =>
   s?.refs
     ?.map((id) => p.assets.find((a) => a.id === id && usableRef(a)))
@@ -142,9 +144,16 @@ function shotTimes(id) {
   return n;
 }
 function hero() {
-  const f=p.film, images=cover();
-  const visual=p.huntEdition ? '<div class="core-stage"><core-view></core-view><div class="core-legend"><span>QUEST DRUM · MATERIAL STUDY</span><span>DRAG TO TURN</span></div></div>' : images.length ? '<div class="cover">'+images.map(a=>coverImage(a)).join("")+'</div>' : '';
-  return `<section class="hero"><div class="hero-copy"><div class="eyebrow">${safe(f.ratio)} &nbsp; / &nbsp; ${f.duration} SEC &nbsp; / &nbsp; ${f.shots.length} SHOTS</div><h1>${safe(f.title)}</h1><div class="mission">${safe(f.mission)}</div><p>${safe(p.huntEdition?"Iri rides. Moss catches. Fen takes the wheel. You control whoever holds the core as three hunters fight the machine that remembers every run.":f.brief)}</p><div class="controls">${p.huntEdition?btn("shot","Open pilot shot","lime",f.preferredPilot||"s04")+'<a href="/moodboard" class="btn text-button">View moodboard ↗</a>':btn("brief","Edit film brief","lime")}</div></div>${visual}</section>`;
+  const f = p.film,
+    images = cover();
+  const visual = p.huntEdition
+    ? '<div class="core-stage"><core-view></core-view><div class="core-legend"><span>QUEST DRUM · MATERIAL STUDY</span><span>DRAG TO TURN</span></div></div>'
+    : images.length
+      ? '<div class="cover">' +
+        images.map((a) => coverImage(a)).join("") +
+        "</div>"
+      : "";
+  return `<section class="hero"><div class="hero-copy"><div class="eyebrow">${safe(f.ratio)} &nbsp; / &nbsp; ${f.duration} SEC &nbsp; / &nbsp; ${f.shots.length} SHOTS</div><h1>${safe(f.title)}</h1><div class="mission">${safe(f.mission)}</div><p>${safe(p.huntEdition ? "Iri rides. Moss catches. Fen takes the wheel. You control whoever holds the core as three hunters fight the machine that remembers every run." : f.brief)}</p><div class="controls">${p.huntEdition ? btn("shot", "Open pilot shot", "lime", f.preferredPilot || "s04") + '<a href="/moodboard" class="btn text-button">View moodboard ↗</a>' : btn("brief", "Edit film brief", "lime")}</div></div>${visual}</section>`;
 }
 function heading(title, sub = "", actions = "", h = "h1") {
   return `<div class="headrow"><div><${h}>${safe(title)}</${h}>${sub ? '<p class="muted">' + safe(sub) + "</p>" : ""}</div><div class="controls">${actions}</div></div>`;
@@ -160,7 +169,16 @@ function onWork() {
         btn("tab", "View all shots", "small", "Shot list"),
       "h2",
     ) +
-    (f.shots.length ? '<div class="cutlist">'+f.shots.map(sh=>`<button class="cutrow" data-action="shot" data-id="${attr(sh.id)}"><span class="cut-id">${safe(sh.id.toUpperCase())}</span><span class="cut-time">${shotTimes(sh.id)}–${shotTimes(sh.id)+sh.seconds}s</span><b>${safe(sh.name)}</b><small>${sel(sh.id)?"Take selected":sh.id===f.preferredPilot?"Pilot study":"Shot direction"} ›</small></button>`).join("")+'</div>' : '<div class="slot">Add a brief and plan your first sequence.</div>')
+    (f.shots.length
+      ? '<div class="cutlist">' +
+        f.shots
+          .map(
+            (sh) =>
+              `<button class="cutrow" data-action="shot" data-id="${attr(sh.id)}"><span class="cut-id">${safe(sh.id.toUpperCase())}</span><span class="cut-time">${shotTimes(sh.id)}–${shotTimes(sh.id) + sh.seconds}s</span><b>${safe(sh.name)}</b><small>${sel(sh.id) ? "Take selected" : sh.id === f.preferredPilot ? "Pilot study" : "Shot direction"} ›</small></button>`,
+          )
+          .join("") +
+        "</div>"
+      : '<div class="slot">Add a brief and plan your first sequence.</div>')
   );
 }
 function board() {
@@ -173,7 +191,12 @@ function board() {
       btn("image", "Add references", "primary") +
         btn("copy", "Draft treatment") +
         btn("print", "Print / PDF") +
-        (p.huntEdition ? '<a class="btn" href="/moodboard">View director’s board ↗</a>'+([...p.assets,...p.takes].some(a=>a.boardPin)?btn('boardrelease','Export board selections','small'):'') : ""),
+        (p.huntEdition
+          ? '<a class="btn" href="/moodboard">View director’s board ↗</a>' +
+            ([...p.assets, ...p.takes].some((a) => a.boardPin)
+              ? btn("boardrelease", "Export board selections", "small")
+              : "")
+          : ""),
     ) +
     `<div class="boardimgs">${p.assets.map((a) => `<figure>${coverImage(a)}<figcaption><b>${safe(a.name)}</b> · ${a.usable ? "Production reference" : "Inspiration only"}<br>${safe(a.note)} <button class="quiet small noprint" data-action="asset-edit" data-id="${a.id}">Edit</button> ${pinButton(a)}</figcaption></figure>`).join("")}</div>
   <div class="palette">${(f.palette || [])
@@ -227,12 +250,19 @@ function shotList() {
   );
 }
 function sound() {
-  const cues=p.film.shots.map(sh=>`<div class="row"><span class="time">${shotTimes(sh.id)}s</span><div><b>${safe(sh.name)}</b><p>${safe(sh.sound)}</p></div></div>`).join("");
+  const cues = p.film.shots
+    .map(
+      (sh) =>
+        `<div class="row"><span class="time">${shotTimes(sh.id)}s</span><div><b>${safe(sh.name)}</b><p>${safe(sh.sound)}</p></div></div>`,
+    )
+    .join("");
   return (
     heading(
       "Sound",
       p.film.sound,
-      btn("track", "Import audio", "primary") + btn("voice", "Generate voice") + btn("foley","Generate effect"),
+      btn("track", "Import audio", "primary") +
+        btn("voice", "Generate voice") +
+        btn("foley", "Generate effect"),
     ) +
     `<div class="grid two">${p.tracks.map((t) => `<article class="card"><span class="time">${safe(t.kind)} · ${t.offset || 0} s</span><h3>${safe(t.name)}</h3><audio controls data-track="${attr(t.id)}"></audio><div class="controls">${btn("trackedit", "Timing & level", "small", t.id)}${btn("toggletrack", t.enabled === false ? "Enable" : "Mute", "small", t.id)}</div></article>`).join("")}</div><div class="box" style="margin-top:16px">Import your own Suno export, score, or foley. A full mix replaces take audio. Overlays are added at their timeline offset.</div><h2 style="margin-top:25px">Cue sheet</h2>${cues}`
   );
@@ -243,7 +273,7 @@ function notebook() {
     heading(
       "Production notebook",
       p.film.title,
-              btn("note", "Add decision", "primary") +
+      btn("note", "Add decision", "primary") +
         btn(
           "timer",
           p.timers.at(-1)?.end == null && p.timers.length
@@ -280,7 +310,7 @@ function notebook() {
 async function render() {
   if (!p) return;
   const token = ++renderPass;
-  root.innerHTML = `<aside class="side"><div class="logo"><span class="mark" aria-hidden="true">≋</span>Takecraft</div><div class="account">Film studio</div><nav>${titles.map((t, i) => `<button class="${tab === t ? "active" : ""}" data-action="tab" data-id="${t}"><span class="ico">${icons[i]}</span>${t}</button>`).join("")}</nav><div class="bottom"><a href="/moodboard">Director’s moodboard ↗</a><small>Saved on this device</small></div></aside><div class="workspace"><header class="top"><div class="crumb">Studio &nbsp;/&nbsp; <b>${safe(tab)}</b></div><div class="controls">${btn("brief","Brief","small")}${btn("projects", "Projects", "small")}${btn("connections", "Connections", "small")}</div></header><main class="shell"><div id="workstatus" role="status">${safe(busy)}</div>${[onWork, board, shotList, sound, notebook][titles.indexOf(tab)]()}</main></div>`;
+  root.innerHTML = `<aside class="side"><div class="logo"><span class="mark" aria-hidden="true">≋</span>Takecraft</div><div class="account">Film studio</div><nav>${titles.map((t, i) => `<button class="${tab === t ? "active" : ""}" data-action="tab" data-id="${t}"><span class="ico">${icons[i]}</span>${t}</button>`).join("")}</nav><div class="bottom"><a href="/moodboard">Director’s moodboard ↗</a><small>Saved on this device</small></div></aside><div class="workspace"><header class="top"><div class="crumb">Studio &nbsp;/&nbsp; <b>${safe(tab)}</b></div><div class="controls">${tab === "Workbench" ? btn("newproj", "New film", "small") : ""}${btn("brief", "Brief", "small")}${btn("projects", "Projects", "small")}${btn("connections", "Connections", "small")}</div></header><main class="shell"><div id="workstatus" role="status">${safe(busy)}</div>${[onWork, board, shotList, sound, notebook][titles.indexOf(tab)]()}</main></div>`;
   loadCore();
   await Promise.allSettled(
     [...root.querySelectorAll("[data-asset],[data-take],[data-track]")].map(
@@ -460,7 +490,8 @@ async function submit(s, mode = "refs") {
     const parent = sel(s.dependsOn);
     if (!parent?.blob)
       throw Error("Select a take for " + s.dependsOn + " before " + s.id + ".");
-    if(p.huntEdition && !parent.providerId && parent.provider!=="Seedance")throw Error("Select a Seedance take for continuity in AI Hunter.");
+    if (p.huntEdition && !parent.providerId && parent.provider !== "Seedance")
+      throw Error("Select a Seedance take for continuity in AI Hunter.");
     const old = p.assets.find(
       (a) => a.parentTake === parent.id && a.parentIn === (parent.inPoint || 0),
     );
@@ -473,7 +504,9 @@ async function submit(s, mode = "refs") {
         id: uid(),
         name: "Continuity from " + prev.id,
         note: "End of the selected cut. Preserve identity and prop geometry.",
-        source: "Selected take", provider:parent.providerId || parent.provider==="Seedance" ? "Seedance":"",
+        source: "Selected take",
+        provider:
+          parent.providerId || parent.provider === "Seedance" ? "Seedance" : "",
         kind: "image",
         usable: true,
         parentTake: parent.id,
@@ -580,7 +613,8 @@ async function generateStill() {
       blob: await saveBlob(b),
       kind: "image",
       usable: false,
-      shot:s.id, provider:"Seedream",
+      shot: s.id,
+      provider: "Seedream",
       name: s.name + " · key",
       note: s.anchor,
       source: "Seedream",
@@ -748,28 +782,72 @@ async function projectList() {
       "</div>",
   );
 }
-function pinButton(a){
-  return p.huntEdition && a.blob && (a.providerId||["Seedream","Seedance"].includes(a.provider)) ? btn("pinboard",a.boardPin?"Remove from board":"Pin to board","small",a.id) : "";
+function pinButton(a) {
+  return p.huntEdition &&
+    a.blob &&
+    (a.providerId || ["Seedream", "Seedance"].includes(a.provider))
+    ? btn(
+        "pinboard",
+        a.boardPin ? "Remove from board" : "Pin to board",
+        "small",
+        a.id,
+      )
+    : "";
 }
 const actions = {
-  pinboard: async id=>{
-    const a=[...p.assets,...p.takes].find(item=>item.id===id);
-    if(!a||!pinButton(a))throw Error("Select a saved ByteDance result.");
-    a.boardPin=!a.boardPin;event(a.boardPin?"Board selection added":"Board selection removed",a.name||a.label);
-    await save();render();message(a.boardPin?"Pinned to the moodboard on this device.":"Removed from the moodboard on this device.");
+  pinboard: async (id) => {
+    const a = [...p.assets, ...p.takes].find((item) => item.id === id);
+    if (!a || !pinButton(a)) throw Error("Select a saved ByteDance result.");
+    a.boardPin = !a.boardPin;
+    event(
+      a.boardPin ? "Board selection added" : "Board selection removed",
+      a.name || a.label,
+    );
+    await save();
+    render();
+    message(
+      a.boardPin
+        ? "Pinned to the moodboard on this device."
+        : "Removed from the moodboard on this device.",
+    );
   },
-  boardrelease:async()=>{
-    const records=[...p.assets,...p.takes].filter(a=>a.boardPin&&a.blob);
-    if(!records.length)throw Error("Pin a Seedream frame or Seedance take first.");
-    const {zipSync,strToU8}=await import("fflate"),files={},items=[];
-    for(const a of records){
-      const b=await assetBlob(a),bytes=new Uint8Array(await b.arrayBuffer()),hash=await sha(b);
-      const ext=b.type.includes("png")?"png":b.type.includes("webp")?"webp":b.type.includes("jpeg")?"jpg":a.kind==="image"?"img":"mp4";
-      const file=hash+"."+ext;files[file]=bytes;
-      items.push({file,kind:a.kind==="image"?"image":"video",provider:a.provider||"Seedance",title:a.name||a.label,shot:a.shot||""});
+  boardrelease: async () => {
+    const records = [...p.assets, ...p.takes].filter(
+      (a) => a.boardPin && a.blob,
+    );
+    if (!records.length)
+      throw Error("Pin a Seedream frame or Seedance take first.");
+    const { zipSync, strToU8 } = await import("fflate"),
+      files = {},
+      items = [];
+    for (const a of records) {
+      const b = await assetBlob(a),
+        bytes = new Uint8Array(await b.arrayBuffer()),
+        hash = await sha(b);
+      const ext = b.type.includes("png")
+        ? "png"
+        : b.type.includes("webp")
+          ? "webp"
+          : b.type.includes("jpeg")
+            ? "jpg"
+            : a.kind === "image"
+              ? "img"
+              : "mp4";
+      const file = hash + "." + ext;
+      files[file] = bytes;
+      items.push({
+        file,
+        kind: a.kind === "image" ? "image" : "video",
+        provider: a.provider || "Seedance",
+        title: a.name || a.label,
+        shot: a.shot || "",
+      });
     }
-    files["selections.json"]=strToU8(JSON.stringify(items,null,2));
-    saveFile("ai-hunter-board.zip",new Blob([zipSync(files,{level:0})],{type:"application/zip"}));
+    files["selections.json"] = strToU8(JSON.stringify(items, null, 2));
+    saveFile(
+      "ai-hunter-board.zip",
+      new Blob([zipSync(files, { level: 0 })], { type: "application/zip" }),
+    );
   },
   polish: async () => {
     const x = await api("narrate", "OPENAI", {
@@ -872,18 +950,29 @@ const actions = {
     modal(
       "Reference image",
       field("an", "Name", a.name) +
-        (a.source==="Upload" ? '<label class="field">Image source<select id="origin"><option value="">Uploaded inspiration</option><option value="Seedream" '+(a.provider==="Seedream"?"selected":"")+'>My Seedream output</option><option value="Seedance" '+(a.provider==="Seedance"?"selected":"")+'>Frame from my Seedance output</option></select></label>' : "") +
+        (a.source === "Upload"
+          ? '<label class="field">Image source<select id="origin"><option value="">Uploaded inspiration</option><option value="Seedream" ' +
+            (a.provider === "Seedream" ? "selected" : "") +
+            '>My Seedream output</option><option value="Seedance" ' +
+            (a.provider === "Seedance" ? "selected" : "") +
+            ">Frame from my Seedance output</option></select></label>"
+          : "") +
         field("ad", "What should carry into the shot?", a.note, "area") +
-        `<label class="check"><input id="au" type="checkbox" ${a.usable ? "checked" : ""} ${p.huntEdition && !["Seedream","Seedance"].includes(a.provider) ? "disabled" : ""}> ${p.huntEdition ? "Approve a ByteDance frame for continuity." : "Approve this image as a production reference."}</label>` +
+        `<label class="check"><input id="au" type="checkbox" ${a.usable ? "checked" : ""} ${p.huntEdition && !["Seedream", "Seedance"].includes(a.provider) ? "disabled" : ""}> ${p.huntEdition ? "Approve a ByteDance frame for continuity." : "Approve this image as a production reference."}</label>` +
         btn("asset-save", "Save reference", "primary", id),
     );
   },
   "asset-save": async (id) => {
     const a = p.assets.find((a) => a.id === id);
     a.name = val("an");
-    if(a.source==="Upload"){a.provider=val("origin");if(!a.provider)a.boardPin=false;}
+    if (a.source === "Upload") {
+      a.provider = val("origin");
+      if (!a.provider) a.boardPin = false;
+    }
     a.note = val("ad");
-    a.usable = document.querySelector("#au").checked && (!p.huntEdition || ["Seedream","Seedance"].includes(a.provider));
+    a.usable =
+      document.querySelector("#au").checked &&
+      (!p.huntEdition || ["Seedream", "Seedance"].includes(a.provider));
     await save();
     dialog.close();
     render();
@@ -926,6 +1015,7 @@ const actions = {
     const inspiration = val("pi");
     const images = await Promise.all(
       p.assets
+        .filter((a) => !p.huntEdition || usableRef(a))
         .slice(0, 4)
         .map(async (a) => smallImage(await assetBlob(a), 720)),
     );
@@ -974,7 +1064,9 @@ const actions = {
         safe(s.name) +
         " · " +
         Math.max(4, s.seconds) +
-        's request · 1080p · Seedance 2.5</p><label class="field">Input control<select id="gm"><option value="refs">Assigned reference images</option><option value="first">One locked first frame</option><option value="text" ' + (refList(s).length || s.dependsOn ? '' : 'selected') + '>Text only</option></select></label><label class="check"><input id="na" type="checkbox" ' +
+        's request · 1080p · Seedance 2.5</p><label class="field">Input control<select id="gm"><option value="refs">Assigned reference images</option><option value="first">One locked first frame</option><option value="text" ' +
+        (refList(s).length || s.dependsOn ? "" : "selected") +
+        '>Text only</option></select></label><label class="check"><input id="na" type="checkbox" ' +
         (p.nativeAudio ? "checked" : "") +
         "> Generate native take audio</label>" +
         btn("generate-run", "Submit take", "primary"),
@@ -1020,7 +1112,12 @@ const actions = {
       render();
     }
   },
-  importtake: () => modal("Import a take",'<label class="field">Source<select id="take-origin"><option value="">Other footage</option><option value="Seedance">My Seedance output</option></select></label>'+btn("importtakefile","Choose video","primary")),
+  importtake: () =>
+    modal(
+      "Import a take",
+      '<label class="field">Source<select id="take-origin"><option value="">Other footage</option><option value="Seedance">My Seedance output</option></select></label>' +
+        btn("importtakefile", "Choose video", "primary"),
+    ),
   importtakefile: async () => {
     const [f] = await picker("video/*");
     if (f) {
@@ -1035,7 +1132,8 @@ const actions = {
       };
       p.takes.push(t);
       await attach(f, t);
-      dialog.close();render();
+      dialog.close();
+      render();
     }
   },
   select: async (id) => {
@@ -1087,8 +1185,10 @@ const actions = {
         (v.currentTime || 0).toFixed(2) +
         "s",
       note: "Frame from reviewed take",
-      shot:t.shot, provider:t.providerId || t.provider==="Seedance" ? "Seedance" : "",
-      usable:false, source:t.providerId ? "Seedance frame" : "Imported take frame",
+      shot: t.shot,
+      provider: t.providerId || t.provider === "Seedance" ? "Seedance" : "",
+      usable: false,
+      source: t.providerId ? "Seedance frame" : "Imported take frame",
       blob: await saveBlob(b),
       sha256: await sha(b),
     };
@@ -1184,13 +1284,45 @@ const actions = {
       render();
     }
   },
-  foley: () => modal("Generate a sound effect",field("effect","Describe the source, distance and movement","","area")+field("effectlength","Length in seconds","3","number")+field("effectoffset","Start in the cut, seconds","0","number")+btn("foley-run","Generate effect","primary")),
-  "foley-run":async()=>{
-    const text=val("effect").trim(),seconds=Number(val("effectlength")),offset=Number(val("effectoffset"));
-    if(!text||!Number.isFinite(seconds)||seconds<.5||seconds>30||!Number.isFinite(offset)||offset<0||offset>=p.film.duration)throw Error("Enter a sound, 0.5–30 seconds and a start inside the cut.");
-    const out=await api("effect","ELEVEN",{text,seconds});const blob=await (await fetch(out.audio)).blob();
-    await makeTrack(blob,text,"overlay",offset);event("Generation accepted",text,{provider:"ElevenLabs",model:"eleven_text_to_sound_v2",prompt:text,controls:{seconds,offset}});
-    await save();dialog.close();render();
+  foley: () =>
+    modal(
+      "Generate a sound effect",
+      field(
+        "effect",
+        "Describe the source, distance and movement",
+        "",
+        "area",
+      ) +
+        field("effectlength", "Length in seconds", "3", "number") +
+        field("effectoffset", "Start in the cut, seconds", "0", "number") +
+        btn("foley-run", "Generate effect", "primary"),
+    ),
+  "foley-run": async () => {
+    const text = val("effect").trim(),
+      seconds = Number(val("effectlength")),
+      offset = Number(val("effectoffset"));
+    if (
+      !text ||
+      !Number.isFinite(seconds) ||
+      seconds < 0.5 ||
+      seconds > 30 ||
+      !Number.isFinite(offset) ||
+      offset < 0 ||
+      offset >= p.film.duration
+    )
+      throw Error("Enter a sound, 0.5–30 seconds and a start inside the cut.");
+    const out = await api("effect", "ELEVEN", { text, seconds });
+    const blob = await (await fetch(out.audio)).blob();
+    await makeTrack(blob, text, "overlay", offset);
+    event("Generation accepted", text, {
+      provider: "ElevenLabs",
+      model: "eleven_text_to_sound_v2",
+      prompt: text,
+      controls: { seconds, offset },
+    });
+    await save();
+    dialog.close();
+    render();
   },
   voice: () =>
     modal(
@@ -1312,7 +1444,11 @@ const actions = {
       "Export film",
       "<p>1080 resolution, 24 fps, H.264 picture and stereo AAC.</p>" +
         field("endtitle", "End title", p.film.title) +
-        field("endline", "End line (optional)", p.huntEdition?"HOLD THE HARBOR":p.film.mission) +
+        field(
+          "endline",
+          "End line (optional)",
+          p.huntEdition ? "HOLD THE HARBOR" : p.film.mission,
+        ) +
         btn("export-run", "Render MP4", "primary"),
     );
   },
@@ -1491,13 +1627,18 @@ async function init() {
     p = await demo();
     await save();
   }
-  const target=new URLSearchParams(location.search).get("shot");
-  if(target){
-    if(!p.huntEdition){
-      const huntId=await get("prefs","huntBoardProject");p=(huntId && await get("projects",huntId)) || await demo();await save();
+  const target = new URLSearchParams(location.search).get("shot");
+  if (target) {
+    if (!p.huntEdition) {
+      const huntId = await get("prefs", "huntBoardProject");
+      p = (huntId && (await get("projects", huntId))) || (await demo());
+      await save();
     }
-    if(p.film.shots.some(s=>s.id===target)){pick=target;tab="Shot list"}else pick=p.film.shots[0]?.id||"s01";
-  }else pick=p.film.shots[0]?.id||"s01";
+    if (p.film.shots.some((s) => s.id === target)) {
+      pick = target;
+      tab = "Shot list";
+    } else pick = p.film.shots[0]?.id || "s01";
+  } else pick = p.film.shots[0]?.id || "s01";
   await render();
 }
 async function start() {

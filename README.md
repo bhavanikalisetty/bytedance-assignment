@@ -1,6 +1,6 @@
 # Takecraft · AI Hunter
 
-[Open the studio](https://bytedance-assignment.vercel.app) · [Director’s moodboard](https://bytedance-assignment.vercel.app/moodboard)
+[Open the studio](https://bytedance-assignment-bhavani.vercel.app) · [Director’s moodboard](https://bytedance-assignment-bhavani.vercel.app/moodboard)
 
 A film workflow builder with a 48-second portrait game teaser as its sample project. The opening view leads to the pilot, a twelve-shot cut and the public moodboard. The sample loads without credentials.
 

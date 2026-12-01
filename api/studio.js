@@ -309,13 +309,33 @@ export default async function handler(req, res) {
       });
     }
     if (type === "effect") {
-      const text=cut(b.text,1200).trim(), seconds=Number(b.seconds);
-      if(!text||!Number.isFinite(seconds)||seconds<.5||seconds>30)throw Error("Provide an effect and a duration from 0.5 to 30 seconds.");
-      const response=await fetch("https://api.elevenlabs.io/v1/sound-generation",{
-        method:"POST",headers:{"xi-api-key":key(req,"ELEVEN"),"Content-Type":"application/json"},
-        body:JSON.stringify({text,duration_seconds:seconds,model_id:"eleven_text_to_sound_v2"}),signal:AbortSignal.timeout(90000)});
-      if(!response.ok)throw Error("ElevenLabs returned HTTP "+response.status+".");
-      return res.json({audio:"data:audio/mpeg;base64,"+Buffer.from(await response.arrayBuffer()).toString("base64")});
+      const text = cut(b.text, 1200).trim(),
+        seconds = Number(b.seconds);
+      if (!text || !Number.isFinite(seconds) || seconds < 0.5 || seconds > 30)
+        throw Error("Provide an effect and a duration from 0.5 to 30 seconds.");
+      const response = await fetch(
+        "https://api.elevenlabs.io/v1/sound-generation",
+        {
+          method: "POST",
+          headers: {
+            "xi-api-key": key(req, "ELEVEN"),
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            text,
+            duration_seconds: seconds,
+            model_id: "eleven_text_to_sound_v2",
+          }),
+          signal: AbortSignal.timeout(90000),
+        },
+      );
+      if (!response.ok)
+        throw Error("ElevenLabs returned HTTP " + response.status + ".");
+      return res.json({
+        audio:
+          "data:audio/mpeg;base64," +
+          Buffer.from(await response.arrayBuffer()).toString("base64"),
+      });
     }
     if (type === "voice") {
       if (!/^[a-zA-Z0-9]{8,45}$/.test(b.voiceId || ""))

@@ -9,13 +9,21 @@ export default defineConfig(({ mode }) => {
   }))
     if (!process.env[k]) process.env[k] = v;
   return {
-    build:{rollupOptions:{input:{studio:"index.html",moodboard:"moodboard.html"}}},
+    build: {
+      rollupOptions: {
+        input: { studio: "index.html", moodboard: "moodboard.html" },
+      },
+    },
     optimizeDeps: { exclude: ["@ffmpeg/ffmpeg", "@ffmpeg/util"] },
     plugins: [
       {
         name: "local-studio-api",
         configureServer(server) {
-          server.middlewares.use((req,res,next)=>{if(/^\/moodboard\/?(?:\?|$)/.test(req.url))req.url="/moodboard.html";next()});
+          server.middlewares.use((req, res, next) => {
+            if (/^\/moodboard\/?(?:\?|$)/.test(req.url))
+              req.url = "/moodboard.html";
+            next();
+          });
           server.middlewares.use("/api/studio", async (req, res) => {
             res.status = (n) => ((res.statusCode = n), res);
             res.json = (x) => {
