@@ -6,7 +6,7 @@
   "duration": 35,
   "treatment": "Tala misses the moving car. Kit boards with the core, then passes the saber through the window when a hunter cuts across the street. The crew drives him off. A second wave overturns the car. Dockworkers help all three reach the waiting ferry.",
   "look": "Vertical 9:16 multiplayer heist teaser, original contemporary sculpted 3D animation. It is the same rain-soaked port at blue hour. Petrol-blue shadows, warm light at occupied storefronts, wet fabric and hard reflections in puddles. Favor a visible shift of balance, a glance or a hand making contact over ornamental camera travel. Keep the principal action inside the middle two-thirds of the phone frame. Crowds react to what they can see a moment after it happens. No written words or generated HUD.",
-  "continuity": "Bo wears yellow and drives. Kit rides beside him with the amber core, cyan short hair, orange glove and navy jacket. The older marshal has slick dark hair, a thick neck, broad shoulders and a long plum coat. The blue sedan travels screen right during the bridge fight. Tala stays toward the rear until the marshal falls off the front corner. It rains through the entire escape.",
+  "continuity": "Bo wears yellow and drives. Kit rides beside him with the amber core, cyan short hair, orange glove and navy jacket. The older marshal has slick dark hair, a thick neck, broad shoulders and a long plum coat. The marshal climbs the driver’s side. Kit passes the saber through the opposite passenger window. Tala stays toward the rear, then turns across the roof to meet the marshal. It rains through the entire escape.",
   "sound": "An original bass riff, break drums and rain carry the chase. Metal marks the grip, the saber sweep opens a hole in the beat, and wet boots ring on the gangway. The soundtrack is instrumental.",
   "cast": [
     {
@@ -125,12 +125,12 @@
       "coverage": "Use the camera positions and cuts described in the action. Leave lettering for the edit.",
       "seconds": 4,
       "anchor": "Tala is on the rear half of the roof as the car travels right.",
-      "action": "The blue sedan travels right in profile. One continuous take carries the marshal from the bridge to the front passenger door. Tala stays on the rear half of the roof.",
-      "camera": "Keep one side-on view from the jump through contact and the climb. Track the passenger-side mirror and forward wheel.",
-      "exit": "The marshal holds the forward passenger corner above Kit, facing Tala.",
+      "action": "The marshal drops from the bridge onto the driver’s side and climbs over the roof edge above Bo. Tala stays on the passenger half of the roof.",
+      "camera": "Track the driver-side mirror and front wheel from the bridge fall to the roof. Identify Bo at the wheel.",
+      "exit": "The marshal has pulled himself over the forward driver-side edge above Bo.",
       "sound": "Rain drops back under the exterior blow and the grip.",
-      "check": "Keep the nose right, Tala at the rear, and the marshal beside Kit’s door. Bo stays on the far side.",
-      "repair": "The blue sedan travels right in profile. One continuous take carries the marshal from the bridge to the front passenger door. Tala stays on the rear half of the roof.",
+      "check": "The marshal stays at the front driver-side corner above Bo, away from Kit’s window.",
+      "repair": "The marshal drops from the bridge onto the driver’s side and climbs over the roof edge above Bo. Tala stays on the passenger half of the roof.",
       "refs": [
         "quay",
         "strike"
@@ -141,13 +141,13 @@
       "name": "The handoff",
       "coverage": "Use the camera positions and cuts described in the action. Leave lettering for the edit.",
       "seconds": 2,
-      "anchor": "The marshal clings to the forward roof edge.",
-      "action": "Kit passes the hilt from the front passenger window, on the same side where the marshal hangs. Tala takes the hilt outside the car, then faces forward.",
-      "camera": "Tala above, Kit below, the roof edge visible between them.",
+      "anchor": "The marshal is above the driver’s window; Kit is across the cabin.",
+      "action": "Kit passes the hilt out of the opposite passenger window once the marshal is above the driver’s window. Tala takes it in open air and turns across the roof to face him.",
+      "camera": "Show both sides of the roof before cutting close to the hilt at the passenger window.",
       "exit": "The hilt is in Tala’s hand, outside the car.",
       "sound": "Fabric, glove and metal clip.",
       "check": "Both hands and the hilt must clear the window frame.",
-      "repair": "Kit passes the hilt from the front passenger window, on the same side where the marshal hangs. Tala takes the hilt outside the car, then faces forward.",
+      "repair": "Kit passes the hilt out of the opposite passenger window once the marshal is above the driver’s window. Tala takes it in open air and turns across the roof to face him.",
       "refs": [
         "kit",
         "tala"
