@@ -1,8 +1,8 @@
-# Takecraft · AI Hunter
+# ByteDance × Bhavani · AI Hunter
 
-[Open the studio](https://bytedance-assignment-bhavani.vercel.app) · [Director’s moodboard](https://bytedance-assignment-bhavani.vercel.app/moodboard)
+[Open the workflow builder](https://bytedance-assignment-bhavani.vercel.app/create) · [Director’s moodboard](https://bytedance-assignment-bhavani.vercel.app/moodboard)
 
-Takecraft opens on a film brief. The [moodboard](https://bytedance-assignment-bhavani.vercel.app/moodboard) contains the 35-second trailer, treatment and original references. The [making-of](https://bytedance-assignment-bhavani.vercel.app/making-of) covers the opening tests, three shot repairs, sound mix and production log. [Open the AI Hunter shot list](https://bytedance-assignment-bhavani.vercel.app/?example=pier-nine) to make an editable copy with selected continuity frames in your browser.
+The builder opens on a film brief. The [AI Hunter project](https://bytedance-assignment-bhavani.vercel.app/project/ai-hunter) includes the final trailer, ten playable sequences, original prompts and the controls used for each shot. The [moodboard](https://bytedance-assignment-bhavani.vercel.app/moodboard) contains the 35-second trailer, treatment and original references. The [making-of](https://bytedance-assignment-bhavani.vercel.app/making-of) covers the opening tests, three shot repairs, sound mix and production log. [Open the AI Hunter shot list](https://bytedance-assignment-bhavani.vercel.app/create?example=ai-hunter-heist) to make an editable copy with selected continuity frames in your browser.
 
 ## Run locally
 
@@ -11,7 +11,7 @@ Use Node 22 or later. Run `npm ci`, then `npm run dev`. Run `npm test` and `npm 
 ## Make a film
 
 1. Enter a concept, aspect ratio and runtime on the home page, then select **Create project**. Use **Brief** to add the look, sound and continuity rules. In the workspace mood board, add inspiration images or ask the director to research references when planning the cut.
-2. In the AI Hunter example, open **By a heel**, the text-only pilot. Expand **Model prompt and references** for the Seedream color key. **Generate take → Text only** tries a Seedance motion interpretation. The illustrated study in the interface and the publisher thumbnails are display elements. Neither is attached to generation requests.
+2. Open the AI Hunter shot list to work from its ten sequences. Each sequence links to the corresponding edit and original prompt. To test a new shot, use **Generate take** and select text only or an approved reference. **Generate Seedream key** makes a still to guide a later Seedance take.
 3. Review each output. An approved Seedream key or a saved frame from a Seedance take can become a continuity reference. For files generated outside the studio, choose the provider when importing a take or editing an uploaded image, then approve the image before assigning it. Public reference links and ordinary uploads remain inspiration in AI Hunter.
 4. Compare takes, record what missed, select a pilot and approve it for a batch. Independent shots run two at a time. A shot with an earlier take assigned as a dependency waits for the selected parent. The notebook records prompts, attempts, review decisions, generated media and work sessions.
 5. In Sound, use the cue sheet to place voice, Foley and a full mix. Import a licensed Suno track if needed. Export the complete H.264/AAC film in the browser after selecting the takes. Export the project package to move your local media and decisions to another browser.

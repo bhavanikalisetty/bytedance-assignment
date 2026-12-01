@@ -1,6 +1,9 @@
 import "./style.css";
 import "./art-direction.css";
 import "./creator.css";
+import "./site-nav.css";
+import { projectUrl } from "./site-nav.js";
+import { projectRecord, releaseSummary } from "./production-record.js";
 import {
   creatorPage,
   isBlankProject,
@@ -120,14 +123,32 @@ function project(film) {
     nativeAudio: false,
   };
 }
+async function loadReleaseFilm() {
+  const response = await fetch("/pier-nine/shot-list.json");
+  if (!response.ok) throw Error("The AI Hunter shot list could not be loaded.");
+  return validateFilm(await response.json());
+}
+async function refreshReleaseCopy(savedProject) {
+  if (!savedProject.pierNineEdition || savedProject.releaseRevision) return;
+  // Only replace a film brief that still exactly matches the original published template.
+  const original = "e1a79ab1d30ebbd52e73129509e80dd35b85c07e884104c610d0ca508505b28c";
+  if (await sha(new Blob([JSON.stringify(savedProject.film)])) === original) {
+    try {
+      savedProject.film = await loadReleaseFilm();
+    } catch {
+      return;
+    }
+  }
+  savedProject.releaseRevision = 2;
+  await put("projects", savedProject.id, savedProject);
+}
 async function openPierNine() {
   const savedId = await get("prefs", "pierNineProject");
   const existing = savedId && await get("projects", savedId);
   if (existing) return existing;
-  const response = await fetch("/pier-nine/shot-list.json");
-  if (!response.ok) throw Error("The AI Hunter shot list could not be loaded.");
-  const film = validateFilm(await response.json());
+  const film = await loadReleaseFilm();
   const draft = project(film);
+  draft.releaseRevision = 2;
   const files = [...new Set(film.shots.flatMap((shot) => shot.refs))];
   const captions = {
     bo: "Bo at the wheel", kit: "Kit with the core", tala: "Tala at the window",
@@ -147,7 +168,7 @@ async function openPierNine() {
     });
   }
   draft.pierNineEdition = true;
-  draft.nativeAudio = true;
+  draft.nativeAudio = false;
   await put("projects", draft.id, draft);
   await put("prefs", "pierNineProject", draft.id);
   return draft;
@@ -162,7 +183,7 @@ async function demo() {
 function tabs(to) {
   onHome = false;
   tab = to;
-  history.replaceState(null, "", "/?project=" + encodeURIComponent(p.id));
+  history.replaceState(null, "", "/create?project=" + encodeURIComponent(p.id));
   render();
   scrollTo({ top: 0, behavior: "instant" });
 }
@@ -210,6 +231,7 @@ function onWork() {
   const f = p.film;
   return (
     hero() +
+    (p.pierNineEdition ? releaseLinks() : "") +
     heading(
       "Production board",
       "",
@@ -279,6 +301,8 @@ function shotList() {
       btn("addshot", "Add shot", "primary") + btn("plan", "Plan from brief"),
     );
   const ts = p.takes.filter((t) => t.shot === s.id);
+  const originalSequence = p.pierNineEdition && /^s(0[1-9]|10)$/.test(s.id)
+    ? `<a class="archive-link" href="${projectUrl}#sequence-${Number(s.id.slice(1))}">See the finished sequence and original prompt</a>` : "";
   return (
     heading(
       "Shot list",
@@ -289,12 +313,13 @@ function shotList() {
         btn("export", "Export MP4"),
     ) +
     `
+  ${p.pierNineEdition ? releaseLinks() : ""}
   <div class="editor"><nav class="shotnav">${f.shots.map((sh) => btn("shot", sh.id.toUpperCase() + "   " + sh.name, sh.id === s.id ? "on" : "", sh.id)).join("")}</nav><article class="card">
   <div class="linebar"><span class="tag">${s.id}</span><span class="time">${shotTimes(s.id)}–${shotTimes(s.id) + s.seconds}s</span>${p.pilot === s.id ? '<span class="tag">Pilot approved</span>' : ""}</div>
   ${heading(s.name, "", btn("editshot", "Edit directions", "small"), "h2")}<p>${safe(s.action)}</p><p class="desc"><strong>Camera</strong> · ${safe(s.camera)}</p>
   <p class="desc"><strong>Sound</strong> · ${safe(s.sound)}</p><details><summary>Model prompt and references</summary><pre>${safe(shotPrompt(f, s, refList(s)))}</pre><div class="controls">${btn("editshot", "Assign references", "small")}${btn("still", "Generate Seedream key", "small")}</div></details>
   <div class="box"><b>Continuity check</b><p>${safe(s.check)} ${safe(continuityCheck(s))}</p><b>If the take misses</b><p>${safe(s.repair)}</p></div>
-  <div class="headrow"><h2>Takes</h2><div class="controls">${btn("importtake", "Import take", "small")}${btn("generate", "Generate take", "primary")}</div></div>
+  ${originalSequence}<div class="headrow"><h2>${p.pierNineEdition ? "Takes in this copy" : "Takes"}</h2><div class="controls">${btn("importtake", "Import take", "small")}${btn("generate", "Generate take", "primary")}</div></div>
   ${
     ts.length
       ? ts
@@ -305,7 +330,7 @@ function shotList() {
               `<div class="card"><div class="row"><b>${safe(t.label)}</b><span class="tag">${safe(t.status)}</span></div>${t.blob ? `<video class="take-video" controls preload="metadata" data-take="${t.id}"></video><div class="controls">${btn("select", p.selected[s.id] === t.id ? "Selected" : "Select take", "small", t.id)}${btn("capture", "Use frame as reference", "small", t.id)}${btn("vision", "Review frames", "small", t.id)}${btn("trim", "Set in point", "small", t.id)}${pinButton(t)}</div>` : t.providerId ? btn("poll", "Check / save result", "small", t.id) : ""} ${t.problem ? "<p>" + safe(t.problem) + "</p>" : ""}${t.review ? "<p>" + safe(t.review) + "</p>" : ""}${t.humanDecision ? "<p><b>Editor review · " + safe(t.humanDecision) + "</b> " + safe(t.reviewReason) + "</p>" : ""}${btn("feedback", "Review take", "quiet small", t.id)}</div>`,
           )
           .join("")
-      : '<div class="slot">No takes yet. Generate the pilot or import an existing clip.</div>'
+      : (p.pierNineEdition ? '<div class="slot">Generate or import a take to edit this sequence in your copy.</div>' : '<div class="slot">Generate the pilot or import an existing clip.</div>')
   }
   ${sel(s.id) ? btn("pilot", "Approve pilot for batch", "small") : ""}</article></div>`
   );
@@ -328,6 +353,9 @@ function sound() {
     `<div class="grid two">${p.tracks.map((t) => `<article class="card"><span class="time">${safe(t.kind)} · ${t.offset || 0} s</span><h3>${safe(t.name)}</h3><audio controls data-track="${attr(t.id)}"></audio><div class="controls">${btn("trackedit", "Timing & level", "small", t.id)}${btn("toggletrack", t.enabled === false ? "Enable" : "Mute", "small", t.id)}</div></article>`).join("")}</div><div class="box" style="margin-top:16px">Import your own Suno export, score, or foley. A full mix replaces take audio. Overlays are added at their timeline offset.</div><h2 style="margin-top:25px">Cue sheet</h2>${cues}`
   );
 }
+function releaseLinks() {
+  return `<div class="release-links"><a href="${projectUrl}">View finished project</a><a href="/moodboard">Moodboard</a><a href="/making-of">Making of</a></div>`;
+}
 function notebook() {
   const gens = p.events.filter((e) => e.kind === "Generation accepted");
   return (
@@ -344,6 +372,7 @@ function notebook() {
         btn("print", "Print / PDF") +
         btn("downloadlog", "Export log"),
     ) +
+    (p.pierNineEdition ? `<section class="release-note"><h2>The finished trailer</h2><p>${safe(releaseSummary)}</p><p>${projectRecord.heistSubmitted} accepted Seedance requests · ${projectRecord.heistReturned} returned takes · ${projectRecord.activeCut} active work on the heist.</p>${releaseLinks()}</section><h2>Work in this copy</h2>` : "") +
     `<div class="grid two"><div class="card"><span class="time">Accepted generations</span><h2>${gens.length}</h2><p>${
       Object.entries(
         gens.reduce(
@@ -357,7 +386,7 @@ function notebook() {
         .map(([k, v]) => safe(k) + " " + v)
         .join(" · ") || "No accepted provider calls recorded."
     }</p></div><div class="card"><span class="time">Recorded work time</span><h2>${Math.round(p.timers.reduce((n, i) => n + (new Date(i.end || Date.now()) - new Date(i.start)), 0) / 60000)} min</h2><p>${p.timers.at(-1)?.end == null && p.timers.length ? "Timer running" : "From recorded work sessions"}</p></div></div>
- ${heading("Making-of", "", btn("making", "Build note", "small") + btn("polish", "Draft narration", "small") + btn("makingdl", "Download note", "small"), "h2")}<div class="card notes"><div style="white-space:pre-wrap">${safe(p.summary || "Build the note from the shot list, accepted generations, review decisions and recorded work time.")}</div></div>
+ ${heading("Making-of", "", btn("making", "Build note", "small") + btn("polish", "Draft narration", "small") + btn("makingdl", "Download note", "small"), "h2")}<div class="card notes"><div style="white-space:pre-wrap">${safe(p.summary || (p.pierNineEdition ? releaseSummary : "") || "Build the note from the shot list, accepted generations, review decisions and recorded work time.")}</div></div>
  ${heading("Review decisions", "", "", "h2")}${p.notes.map((n) => '<div class="card"><b>' + safe(n.shot || "Edit") + "</b><p>" + safe(n.text) + "</p></div>").join("")}${p.events
    .slice()
    .reverse()
@@ -406,7 +435,7 @@ async function savedProjects() {
 async function home() {
   releaseEditor?.();
   onHome = true;
-  history.replaceState(null, "", "/");
+  history.replaceState(null, "", "/create");
   const projects = await savedProjects();
   const draft = readDraft();
   if (isBlankProject(p)) {
@@ -454,7 +483,11 @@ async function render() {
   if (onHome) return home();
   if (!p) return;
   const token = ++renderPass;
-  root.innerHTML = `<aside class="side"><a class="studio-home" href="/" data-action="home" aria-label="Takecraft home">${brand}</a><div class="account">Film workspace</div><nav>${titles.map((t, i) => `<button class="${tab === t ? "active" : ""}" data-action="tab" data-id="${t}"><span class="ico" aria-hidden="true">${icons[i]}</span>${t}</button>`).join("")}</nav><div class="bottom"><a href="/moodboard">Example moodboard</a><small>Saved on this device</small></div></aside><div class="workspace"><header class="top"><div class="crumb">Studio &nbsp;/&nbsp; <b>${safe(tab)}</b></div><div class="controls">${btn("newproj", "Create film", "small")}${btn("brief", "Brief", "small")}${btn("projects", "Projects", "small")}${btn("connections", "Connections", "small")}</div></header><main class="shell"><div id="workstatus" role="status">${safe(busy)}</div>${[onWork, board, shotList, sound, notebook][titles.indexOf(tab)]()}</main></div>`;
+  if (p.pierNineEdition && !p.releaseRevision) {
+    await refreshReleaseCopy(p);
+    if (token !== renderPass || onHome) return;
+  }
+  root.innerHTML = `<aside class="side"><a class="studio-home" href="/create" data-action="home" aria-label="${brand} home">${brand}</a><div class="account">Film workspace</div><nav>${titles.map((t, i) => `<button class="${tab === t ? "active" : ""}" data-action="tab" data-id="${t}"><span class="ico" aria-hidden="true">${icons[i]}</span>${t}</button>`).join("")}</nav><div class="bottom"><a href="/create" data-action="home">Workflow builder</a><a href="/project/ai-hunter">AI Hunter project</a><small>Saved on this device</small></div></aside><div class="workspace"><header class="top"><div class="crumb">Studio &nbsp;/&nbsp; <b>${safe(tab)}</b></div><div class="controls">${btn("newproj", "Create film", "small")}${btn("brief", "Brief", "small")}${btn("projects", "Projects", "small")}${btn("connections", "Connections", "small")}</div></header><main class="shell"><div id="workstatus" role="status">${safe(busy)}</div>${[onWork, board, shotList, sound, notebook][titles.indexOf(tab)]()}</main></div>`;
   loadCore();
   await Promise.allSettled(
     [...root.querySelectorAll("[data-asset],[data-take],[data-track]")].map(
@@ -826,6 +859,7 @@ function buildNote() {
     .filter(Boolean);
   return [
     f.title + " / " + f.mission,
+    ...(p.pierNineEdition ? [releaseSummary, "Published production record", ...projectRecord.models.map(m => m.name + ": " + m.requests + " requests, " + m.outputs + " " + m.unit), projectRecord.activeCut + " on the heist. " + projectRecord.activeAssignment + " across the assignment.", projectRecord.accounting, projectRecord.studies, projectRecord.timeMethod, "Work in this copy"] : []),
     f.treatment || f.brief,
     "Planning and references",
     f.look,
@@ -868,7 +902,7 @@ async function exportProject() {
   }
   files["project.json"] = strToU8(JSON.stringify(cp, null, 2));
   saveFile(
-    dlName() + ".takecraft.zip",
+    dlName() + ".bytedance-bhavani.zip",
     new Blob([zipSync(files, { level: 0 })], { type: "application/zip" }),
   );
 }
@@ -1630,6 +1664,7 @@ const actions = {
           JSON.stringify(
             {
               project: p.film.title,
+              ...(p.pierNineEdition ? { publishedProduction: projectRecord } : {}),
               shots: p.film.shots,
               events: p.events,
               notes: p.notes,
@@ -1842,13 +1877,13 @@ async function init() {
   p = id ? await get("projects", id) : null;
   const params = new URLSearchParams(location.search);
   const target = params.get("shot");
-  if (params.get("example") === "pier-nine") {
+  if (["ai-hunter-heist", "pier-nine"].includes(params.get("example"))) {
     await acquireEditor();
     p = await openPierNine();
     await save();
     onHome = false;
-    tab = "Shot list";
-    pick = p.film.shots[0].id;
+    tab = params.get("view") === "notebook" ? "Notebook" : "Shot list";
+    pick = p.film.shots[0]?.id || "s01";
   } else if (target || params.get("example") === "ai-hunter") {
     await acquireEditor();
     onHome = false;

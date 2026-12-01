@@ -29,5 +29,4 @@ export const posterAlt = available.has("harbor.webp")
   : available.has("iri.webp")
     ? "Iri leans over her blue skimmer in the harbor"
     : "Moss carries the striped drum in the left cradle of his cargo rig";
-export const brand =
-  '<span class="tc-brand"><i class="tc-mark" aria-hidden="true"><i></i><i></i><i></i></i>Takecraft</span>';
+export const brand = "ByteDance × Bhavani";

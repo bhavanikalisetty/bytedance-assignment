@@ -31,7 +31,7 @@ export default defineConfig(({ mode }) => {
     },
     build: {
       rollupOptions: {
-        input: { studio: "index.html", moodboard: "moodboard.html", makingOf: "making-of.html" },
+        input: { studio: "index.html", project: "project.html", moodboard: "moodboard.html", makingOf: "making-of.html" },
       },
     },
     optimizeDeps: { exclude: ["@ffmpeg/ffmpeg", "@ffmpeg/util"] },
@@ -44,6 +44,12 @@ export default defineConfig(({ mode }) => {
               req.url = "/moodboard.html";
             else if (/^\/making-of\/?(?:\?|$)/.test(req.url))
               req.url = "/making-of.html";
+            else if (/^\/create\/?(?:\?|$)/.test(req.url))
+              req.url = "/index.html";
+            else if (/^\/project\/ai-hunter\/?(?:\?|$)/.test(req.url))
+              req.url = "/project.html";
+            else if (req.url.split("?")[0] === "/AI-Hunter-Catch-the-Uranium.mp4")
+              req.url = "/pier-nine/AI-Hunter-Pier-Nine.mp4";
             next();
           });
           server.middlewares.use("/api/studio", async (req, res) => {

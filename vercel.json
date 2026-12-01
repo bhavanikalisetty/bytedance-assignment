@@ -19,6 +19,14 @@
   ],
   "rewrites": [
     {
+      "source": "/create",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/project/ai-hunter",
+      "destination": "/project.html"
+    },
+    {
       "source": "/moodboard",
       "destination": "/moodboard.html"
     },

@@ -1,10 +1,10 @@
 {
   "title": "AI Hunter · Catch the Uranium",
-  "brief": "Three people steal the core that powers an AI training hall. A human ferry needs it before the hunters reach the quay.",
+  "brief": "In an AI-ruled harbor city, three rebels steal the uranium core that powers the training hall and get it to the last ferry.",
   "mission": "Steal the uranium core and get it to the ferry.",
   "ratio": "9:16",
   "duration": 35,
-  "treatment": "Tala misses the moving car. Kit boards with the core, then passes the saber through the window when a hunter cuts across the street. The crew drives him off. A second wave overturns the car. Dockworkers help all three reach the waiting ferry.",
+  "treatment": "Bo waits in the rain while Kit lifts the core. Tala misses the car and climbs onto its roof. The marshal drops from a bridge onto the driver’s side. Kit passes the hilt through the opposite window and Tala drives the marshal off. More hunters open fire. Bo swerves and the sedan rolls. A dockworker holds an awning for the crew. Kit throws the satchel to the ferry pilot. All three run aboard.",
   "look": "Vertical 9:16 multiplayer heist teaser, original contemporary sculpted 3D animation. It is the same rain-soaked port at blue hour. Petrol-blue shadows, warm light at occupied storefronts, wet fabric and hard reflections in puddles. Favor a visible shift of balance, a glance or a hand making contact over ornamental camera travel. Keep the principal action inside the middle two-thirds of the phone frame. Crowds react to what they can see a moment after it happens. No written words or generated HUD.",
   "continuity": "Bo wears yellow and drives. Kit rides beside him with the amber core, cyan short hair, orange glove and navy jacket. The older marshal has slick dark hair, a thick neck, broad shoulders and a long plum coat. The marshal climbs the driver’s side. Kit passes the saber through the opposite passenger window. Tala stays toward the rear, then turns across the roof to meet the marshal. It rains through the entire escape. The pilot catches the bag alone. Kit, Tala and Bo reach the ramp in that order.",
   "sound": "An original bass riff, break drums and rain carry the chase. Metal marks the grip, the saber sweep opens a hole in the beat, and wet boots ring on the gangway. The soundtrack is instrumental.",
@@ -15,7 +15,7 @@
     },
     {
       "name": "Tala",
-      "detail": "Wine-red fringe and scarlet quilted jacket. Misses the car and climbs onto its roof."
+      "detail": "Black bob with a red streak and a magenta quilted jacket. Misses the passenger door, grabs the sill and climbs onto the roof."
     },
     {
       "name": "Kit",
@@ -68,6 +68,14 @@
     {
       "title": "Grand Theft Auto VI",
       "note": "Keep ordinary workers active around the protagonists."
+    },
+    {
+      "title": "KPop Demon Hunters",
+      "note": "The ensemble reactions, a long curved energy blade and cuts timed to music."
+    },
+    {
+      "title": "Scale and toy-car studies",
+      "note": "The tiny room under a giant’s gaze and toy vehicles framed against a full-size world."
     }
   ],
   "shots": [
@@ -82,7 +90,7 @@
       "exit": "Kit holds one amber core.",
       "sound": "Rain close on the sedan. Low bass under the lift.",
       "check": "Keep one core in Kit’s hand.",
-      "repair": "Bo waits at the curb while Kit lifts the core. The cut leaves the hall before the door starts to open.",
+      "repair": "Use the direct opening and cut before the door closes itself.",
       "refs": []
     },
     {
@@ -96,7 +104,7 @@
       "exit": "Bo drives, Kit sits beside him and Tala is outside.",
       "sound": "Door and wet tire. Keep the music moving.",
       "check": "Bo stays at the wheel. Count one Kit inside and check the view outside.",
-      "repair": "Bo keeps both hands at the wheel as Kit ducks into the far seat with the core. Tala catches the outside sill as the car pulls away.",
+      "repair": "Start with the passenger door open. Block the sightline to the runners with a shutter.",
       "refs": [
         "bo",
         "kit"
@@ -113,7 +121,7 @@
       "exit": "Tala is up on the roof.",
       "sound": "Bag zip, hands on metal and a drum pickup.",
       "check": "Match Kit’s cyan crop across the cabin and roof views.",
-      "repair": "Follow the core into the bag and Tala onto the roof. A split view introduces all three using the lettering from the rink study.",
+      "repair": "Isolate Kit’s hair with a tracked mask. Match the hue to his boarding close-up.",
       "refs": [
         "kit",
         "tala"
@@ -130,7 +138,7 @@
       "exit": "The marshal has pulled himself over the forward driver-side edge above Bo.",
       "sound": "Rain drops back under the exterior blow and the grip.",
       "check": "The marshal stays at the front driver-side corner above Bo, away from Kit’s window.",
-      "repair": "The marshal drops from the bridge onto the driver’s side and climbs over the roof edge above Bo. Tala stays on the passenger half of the roof.",
+      "repair": "Return to the same driver-side landing take so the marshal climbs where he fell.",
       "refs": [
         "quay",
         "strike"
@@ -147,7 +155,7 @@
       "exit": "The hilt is in Tala’s hand, outside the car.",
       "sound": "Fabric, glove and metal clip.",
       "check": "Match Kit to his boarding close-up. His choppy cyan fringe falls forward over an angular face. Follow the hilt from his glove into Tala’s hand outside the open window.",
-      "repair": "Kit leans out of the passenger window and raises the hilt. Tala takes it from his orange glove and turns toward the marshal over Bo’s side of the car.",
+      "repair": "Use the cabin portrait for Kit and show his orange glove outside the window. Keep both hands clear of the roof edge.",
       "refs": [
         "kit-passenger",
         "strike",
@@ -165,7 +173,7 @@
       "exit": "The car pulls away from the fallen marshal.",
       "sound": "Bowed-metal ignition, sweeping air and a splash.",
       "check": "See the marshal hit the street before cutting away.",
-      "repair": "The wide returns to the same bridge take. Tala swings forward from the rear roof. The marshal loses his grip, lands on the wet street and recedes behind the car.",
+      "repair": "Return to the same wide shot for the swing and keep the marshal’s fall on screen.",
       "refs": [
         "exchange",
         "fight"
@@ -182,7 +190,7 @@
       "exit": "The wheels are up.",
       "sound": "Tire scrub, chassis scrape and a short low impact.",
       "check": "Give the second group a distinct silhouette.",
-      "repair": "A new pair of hunters opens fire. Bo swerves into the flooded lane and the sedan rolls onto its roof.",
+      "repair": "Cut to the second group before Bo swerves so the rollover has a cause.",
       "refs": [
         "quay"
       ]
@@ -198,7 +206,7 @@
       "exit": "The porter drops the awning behind the crew.",
       "sound": "Rain, wet steps and the awning snapping shut.",
       "check": "Bo’s yellow sleeve identifies the driver as he gets out.",
-      "repair": "Bo in yellow pulls out of the overturned driver’s window. Kit rejoins the run with his bag. A dockworker holds the striped awning until all three pass.",
+      "repair": "Start on Bo’s yellow sleeve at the driver’s window. Keep the dockworker visible until all three pass.",
       "refs": [
         "rollover",
         "bag"
@@ -215,7 +223,7 @@
       "exit": "The pilot holds the bag and Bo clears the ramp.",
       "sound": "Canvas lands, then three sets of feet on steel.",
       "check": "Check the pilot’s eyes, fingers and zipper at full resolution through contact. She catches the satchel alone. Bo first appears on the gangway behind Tala. Follow his yellow jacket through the door.",
-      "repair": "Kit throws the satchel. The pilot catches it alone. Kit reaches the gangway first, Tala follows and Bo jumps through the ferry door last.",
+      "repair": "Use a locked close-up of the pilot alone. Match the satchel and hold until her fingers close.",
       "refs": [
         "bag",
         "pilot-catch",
@@ -233,7 +241,7 @@
       "exit": "The ferry lights reflect on the water.",
       "sound": "The motor and water outlast the drums.",
       "check": "Read AI HUNTER and CATCH THE URANIUM on a phone with the moving ferry visible beneath the lettering.",
-      "repair": "The pilot seats the core. The deck lights come up and the ferry clears the quay. AI HUNTER and CATCH THE URANIUM appear above the moving ferry.",
+      "repair": "Hold on the lit ferry as the two-line end title appears.",
       "refs": [
         "direct-grip"
       ]
