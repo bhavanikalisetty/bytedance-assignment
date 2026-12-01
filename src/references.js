@@ -35,7 +35,7 @@ export const chapters = [
   {
     range: "07–19",
     title: "Ride under the hound",
-    note: "Iri clips its heel, claims the drum and scatters a stack of bowls. The seller catches one.",
+    note: "The hound jumps the dock. Iri rides underneath, lifts the drum and leaves the seller to catch a tipping bowl.",
     color: "#ff9b46",
     shot: "s04",
   },

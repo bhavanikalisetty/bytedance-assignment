@@ -456,3 +456,5 @@
     padding: 0.35rem 0;
   }
 }
+
+.soundcard audio { width: 100%; margin-top: 0.8rem; }

@@ -1,0 +1,750 @@
+{
+  "title": "AI HUNTER",
+  "framesPerSecond": 24,
+  "windowNotation": "[source in, source out exclusive, output frame count]",
+  "shots": [
+    {
+      "shot": "s01",
+      "sourceWindowsAt24fps": [
+        [
+          0,
+          49,
+          30
+        ],
+        [
+          49,
+          119,
+          36
+        ],
+        [
+          117,
+          118,
+          6
+        ]
+      ],
+      "generationTakes": [
+        {
+          "take": "bank01",
+          "submitted": "2026-12-01T07:34:55.851330+00:00",
+          "model": "dreamina-seedance-2-5-260628",
+          "resolution": "1080p",
+          "ratio": "9:16",
+          "seconds": 5,
+          "audio": false,
+          "prompt": "Image 1 defines Iri and her petrol-blue skimmer: mirror, helmet, cropped black fringe, red left sleeve. Keep them exactly. Image 2 defines the scale and material of the harbor Shutter. Opening of a vertical contemporary sculpted 3D action game, camera almost scraping rain off the bank. Start already at speed, Iri skidding screen right up a white tide stripe, sun cutting sideways through the wet market from behind. A single clean pale cyan predicted trail races ahead of her along the stripe. Farther ahead the Shutter's giant blunt ivory lobe slides down ACROSS that predicted route, just before she gets there. She flinches, tips the bent brass mirror toward the gate and brakes hard; rail spray, city whipping past in parallax. End just before contact. Keep rider looking screen right in direction of travel. Hard simple geometry, rich matte-painted surfaces, angular face, no typography, no HUD. One fluid camera move.",
+          "references": [
+            {
+              "name": "takes/keys/rider02/model.jpg",
+              "sha256": "1afd6a336c359bf00db71bc72929edad33f7d01847657fb9b71bc4f2128e03e9",
+              "role": "reference_image"
+            },
+            {
+              "name": "takes/keys/shutter02/model.jpg",
+              "sha256": "640140ac9247261ad599183ed0ef876bd7206c68b5ee94e1df95847f01c37a8c",
+              "role": "reference_image"
+            }
+          ],
+          "selected": true,
+          "status": "succeeded",
+          "notes": [
+            "The rider follows one bright path toward the closed tower; the brake spray and looming ivory aperture make a readable cut into the surveillance replay."
+          ]
+        }
+      ]
+    },
+    {
+      "shot": "s02",
+      "sourceWindowsAt24fps": [
+        [
+          0,
+          115,
+          96
+        ]
+      ],
+      "generationTakes": [
+        {
+          "take": "eye01",
+          "submitted": "2026-12-01T07:34:55.851547+00:00",
+          "model": "dreamina-seedance-2-5-260628",
+          "resolution": "1080p",
+          "ratio": "9:16",
+          "seconds": 5,
+          "audio": false,
+          "prompt": "The design in Image 1 is the harbor's mechanical Shutter. The style and complexion of the adult courier in Image 2 remain consistent. One unbroken reverse dolly in a beautifully detailed modern stylized 3D animated harbor, vertical. The first frame is a VERY CLOSE eye full of cyan optical glass: an amber-rimmed SQUARE sensor fitted into three giant weathered ivory lobes. The entire eye is made of glass and metal, perfect square aperture and glint of light. Pull straight back several meters, show how enormous it is. Far below the mirror of a petrol-blue skimmer flashes as a tiny red-sleeved courier peels away to screen right at the bottom of the tower. Hot amber steam behind and oil-blue quay in shadow, the reflected cyan contracting into one small square in the eye. Deep vertical space and scale, one small silhouette in a large working city. No lettering, no symbols, no logos, no cuts.",
+          "references": [
+            {
+              "name": "takes/keys/shutter02/model.jpg",
+              "sha256": "640140ac9247261ad599183ed0ef876bd7206c68b5ee94e1df95847f01c37a8c",
+              "role": "reference_image"
+            },
+            {
+              "name": "takes/keys/rider02/model.jpg",
+              "sha256": "1afd6a336c359bf00db71bc72929edad33f7d01847657fb9b71bc4f2128e03e9",
+              "role": "reference_image"
+            }
+          ],
+          "selected": true,
+          "status": "succeeded",
+          "notes": [
+            "Single square lens pulls back to exactly three ivory plates, Iri is tiny under the tower. Use this wide reveal for the mission graphic."
+          ]
+        }
+      ]
+    },
+    {
+      "shot": "s03",
+      "sourceWindowsAt24fps": [
+        [
+          0,
+          95,
+          96
+        ]
+      ],
+      "generationTakes": [
+        {
+          "take": "street02",
+          "submitted": "2026-12-01T07:33:47.462088+00:00",
+          "model": "dreamina-seedance-2-5-260628",
+          "resolution": "1080p",
+          "ratio": "9:16",
+          "seconds": 5,
+          "audio": false,
+          "prompt": "Image 1 defines the courier and her petrol enamel skimmer. Image 2 defines the four-legged blue-black harbor hound with its ochre rear foot. This is the REVEAL before a chase. Begin inches above a rain-dark fish-market rail, amber lamps in deep teal street shade. The courier from reference 1 races left to right in background and past camera, engine slips out of view. Rack focus to the hound from reference 2 standing across the raised dock ahead; a low three-quarter hero angle. It snaps its ears up and lowers its head once to watch her. Show all FOUR feet on the sunlit pavement, the two rear and two front limbs staggered for clarity. Hound stands on a solid dock. Camera dolly inches closer to the hound. Water crests behind, flags ripple, reflections tremble. Modern richly lit stylized 3D game shot. One subject leads at each moment. No typography.",
+          "references": [
+            {
+              "name": "takes/keys/rider02/model.jpg",
+              "sha256": "1afd6a336c359bf00db71bc72929edad33f7d01847657fb9b71bc4f2128e03e9",
+              "role": "reference_image"
+            },
+            {
+              "name": "takes/keys/hound01/model.jpg",
+              "sha256": "b1751d79dc06a84d428d3b4325e73c4b65c102614d9207dba4ea057eca051b2d",
+              "role": "reference_image"
+            }
+          ],
+          "selected": true,
+          "status": "succeeded",
+          "notes": [
+            "Rider passes camera first. Four paws and four load-bearing articulated legs become visible. The hound lowers its head in anticipation."
+          ]
+        }
+      ]
+    },
+    {
+      "shot": "s04",
+      "sourceWindowsAt24fps": [
+        [
+          6,
+          118,
+          96
+        ]
+      ],
+      "generationTakes": [
+        {
+          "take": "vault01",
+          "submitted": "2026-12-01T07:10:02.154123+00:00",
+          "model": "dreamina-seedance-2-5-260628",
+          "resolution": "1080p",
+          "ratio": "9:16",
+          "seconds": 5,
+          "audio": false,
+          "prompt": "One uninterrupted lateral stunt shot in a vertical, modern stylized 3D action game. Hand-shaped angular faces, sculpted matte enamel, cut-paper amber sunlight, dark petrol shadows, clear silhouettes. At an industrial ferry harbor a black robotic greyhound vaults a petrol blue hover-skimmer. Track the skimmer screen right. Mounted is Iri, adult woman with a vermilion left sleeve, dark fitted helmet with open visor, ivory chin guard. Her visible left cheek, nose, chin, shoulders, bent knees and the front of the machine all point screen RIGHT. She crouches under the vault, eyes always on the lane ahead. A simple bent brass rearview mirror at left handlebar. The skimmer is a solid streamlined body hovering just above the wet lane.\nThe greyhound is a second object in a higher plane, shown full body in three-quarter side profile with its muzzle pointing left. Exactly four jointed legs on the greyhound, two attached at the chest and two at the hips; stagger near and far limbs so each of four brass feet reads against the pale sky or water. Start in a readable suspended gallop, legs scissors, skimmer slips through the clear air below the belly. One brief ivory spark by the rear foot after the rider clears. Finish with hound touching down behind her on the left, skimmer free screen right, parallel horizon. Distinct silhouettes throughout. Harbor spray and a striped barrier give speed. No lettering, interface or cut.",
+          "references": [],
+          "selected": false,
+          "status": "succeeded",
+          "notes": [
+            "Reject. In measured frames 3.25 to 4.75 seconds the hound lands on the moving hull and overlaps Iri. The hovercraft becomes a simplified disc. Rebuild from an approved independent rider and four-legged hound design."
+          ]
+        },
+        {
+          "take": "vault03",
+          "submitted": "2026-12-01T07:33:47.462077+00:00",
+          "model": "dreamina-seedance-2-5-260628",
+          "resolution": "1080p",
+          "ratio": "9:16",
+          "seconds": 5,
+          "audio": false,
+          "prompt": "Reference image 1 specifies the exact rider, helmet, red sleeve and petrol-blue hover bike. Image 2 specifies the exact blue-black metal greyhound, including its FOUR legs and brass right-rear heel. Aim for one legible high-speed stunt in gorgeous stylized contemporary 3D animation. Camera LOW and WIDE enough to keep BOTH subjects and all four feet within portrait. In a wet amber harbor, the hound leaps from a raised dock on the left to a raised dock on the RIGHT, four paws tuck then extend, visible against amber sky; at the SAME moment the girl already crouched on her bike speeds screen right down the depressed wet lane beneath the span, on a physically different level. Panning from a slight forward three-quarter side angle. Play almost real time. One clear pass. Hound lands ONLY on the raised concrete dock well BEHIND the passing bike. Its four staggered paws touch ground in turn. Final frame shows the bike away right and empty air between the machines. Her nose, wrists and knees face the nose of her bike all the way. Warm sodium backlight, brushed enamel, crisp graphic faces, long rain reflections. Clean unobstructed original game footage. No cut or text.",
+          "references": [
+            {
+              "name": "takes/keys/rider02/model.jpg",
+              "sha256": "1afd6a336c359bf00db71bc72929edad33f7d01847657fb9b71bc4f2128e03e9",
+              "role": "reference_image"
+            },
+            {
+              "name": "takes/keys/hound01/model.jpg",
+              "sha256": "b1751d79dc06a84d428d3b4325e73c4b65c102614d9207dba4ea057eca051b2d",
+              "role": "reference_image"
+            }
+          ],
+          "selected": true,
+          "status": "succeeded",
+          "notes": [
+            "Checked the full pass at quarter-second intervals and six enlarged poses. Exactly two forelegs and two hindlegs during extension. Front legs overlap in perspective briefly and separate; all four legs reappear on the dock. Rider remains forward on the other level. Rear heel glows on takeoff instead of touching the vehicle."
+          ]
+        }
+      ]
+    },
+    {
+      "shot": "s05",
+      "sourceWindowsAt24fps": [
+        [
+          24,
+          120,
+          96
+        ]
+      ],
+      "generationTakes": [
+        {
+          "take": "grab01",
+          "submitted": "2026-12-01T07:33:47.462161+00:00",
+          "model": "dreamina-seedance-2-5-260628",
+          "resolution": "1080p",
+          "ratio": "9:16",
+          "seconds": 5,
+          "audio": false,
+          "prompt": "Image 1 is the rider and the petrol blue skimmer. Image 2 gives ONLY the identity and precise enamel color of the sealed ivory-and-cobalt case. Image 3 specifies the silver-haired market seller. One tactile game action insert in a wet amber harbor. The case is the size of a large lunch pail, one diagonal blue stripe and two fixed black loops. It sits loosely on a fish-market counter. Camera tracks right along the counter as the rider passes, her vermilion LEFT gloved hand catches the near black loop, lifts the ONE case completely OFF the counter and takes it away right. Close enough to read her cuff and the object, no need for a full figure. After she exits the market seller in green catches a tipping cream bowl with one palm; give her a quick amused look. Rack focus to her reaction. Stylized sculpted 3D game animation, rich amber light hitting the prop against teal shade, economic sharp movements, believable hands, no montage or lettering.",
+          "references": [
+            {
+              "name": "takes/keys/rider02/model.jpg",
+              "sha256": "1afd6a336c359bf00db71bc72929edad33f7d01847657fb9b71bc4f2128e03e9",
+              "role": "reference_image"
+            },
+            {
+              "name": "takes/keys/moss02/case.jpg",
+              "sha256": "4587f654e5d6c01b0050914fe4d503b015c9318c165d2b3de0d9093fd8a8c0f4",
+              "role": "reference_image"
+            },
+            {
+              "name": "qa/s11/closev1/seller-costume.jpg",
+              "sha256": "7b6b960af19e70ff2012f9ecb308f8dde7fc86fbb56026f06a6a3eacca63ee84",
+              "role": "reference_image"
+            }
+          ],
+          "selected": true,
+          "status": "succeeded",
+          "notes": [
+            "Gloved hand closes on an actual handle, lifts one sealed object clear of wet counter. Rack focus preserves heroine and seller identities. Bowl lands on open palm in final frames."
+          ]
+        }
+      ]
+    },
+    {
+      "shot": "s06",
+      "sourceWindowsAt24fps": [
+        [
+          24,
+          120,
+          96
+        ]
+      ],
+      "generationTakes": [
+        {
+          "take": "throw01",
+          "submitted": "2026-12-01T07:34:55.851475+00:00",
+          "model": "dreamina-seedance-2-5-260628",
+          "resolution": "1080p",
+          "ratio": "9:16",
+          "seconds": 5,
+          "audio": false,
+          "prompt": "Image 1 defines courier Iri and her petrol skimmer. Image 2 defines the sealed ivory drum with the cobalt stripe. Image 3 defines the harbor Shutter. Tight lateral tracking shot of Iri rushing screen RIGHT along the lower bank on the EXACT skimmer of image 1, helmet and warm brown profile always facing forward, vermilion sleeve. Bronze lamps and a white stripe on the high quay whip by. Above her, a giant ivory shutter falls over a cyan prediction line on the upper bank. Under that gate she smiles, rolls one shoulder and gives the sealed striped drum a short decisive toss down and right out of frame. The case is solid and singular, leaves her palm cleanly. Camera tilts down with the tumbling case; finish with only one descending ivory cylinder with one broad cobalt stripe, black handle visible. Modern 3D game animation, strong silhouettes, urban golden mist, no graphics or writing.",
+          "references": [
+            {
+              "name": "takes/keys/rider02/model.jpg",
+              "sha256": "1afd6a336c359bf00db71bc72929edad33f7d01847657fb9b71bc4f2128e03e9",
+              "role": "reference_image"
+            },
+            {
+              "name": "takes/keys/moss02/case.jpg",
+              "sha256": "4587f654e5d6c01b0050914fe4d503b015c9318c165d2b3de0d9093fd8a8c0f4",
+              "role": "reference_image"
+            },
+            {
+              "name": "takes/keys/shutter02/model.jpg",
+              "sha256": "640140ac9247261ad599183ed0ef876bd7206c68b5ee94e1df95847f01c37a8c",
+              "role": "reference_image"
+            }
+          ],
+          "selected": true,
+          "status": "succeeded",
+          "notes": [
+            "One sealed striped case leaves Iri’s palm, the tilt follows it toward the lens then downward. Start one second in to avoid repeating the rider entrance. Match its downward motion to the rig cradle."
+          ]
+        }
+      ]
+    },
+    {
+      "shot": "s07",
+      "sourceWindowsAt24fps": [
+        [
+          0,
+          16,
+          14
+        ],
+        [
+          16,
+          120,
+          82
+        ]
+      ],
+      "generationTakes": [
+        {
+          "take": "catch02",
+          "submitted": "2026-12-01T07:33:47.461793+00:00",
+          "model": "dreamina-seedance-2-5-260628",
+          "resolution": "1080p",
+          "ratio": "9:16",
+          "seconds": 5,
+          "audio": false,
+          "prompt": "Reproduce the character, machine and sealed case design in image 1. A muscular dock driver with mustard ear defenders and blocky dark curls operates a squat oxblood two-legged cargo mech in a steamy market quay. Hero insert, stylized modern three-dimensional anime game acting, raking amber/teal light. Tight clean opening angle on a SINGLE ivory drum with its cobalt stripe and black loops dropping the last few inches into the LEFT fork cradle from above. Its weight lands, one visible jolt travels down the mech's two knees. Moss grips both controls; half a grin, eyes rise to the gate overhead. Ride UP across his shoulder into a player camera and finish his first heavy step. Thick hip plates, driver visibly seated high, both hands on separate controls. No loose duplicate case. No text or montage.",
+          "references": [
+            {
+              "name": "takes/keys/moss02/model.jpg",
+              "sha256": "3650c4988827b2a47f5d3c05e585b4b5749afc3937b679cac708efeadfff5d02",
+              "role": "reference_image"
+            }
+          ],
+          "selected": true,
+          "status": "succeeded",
+          "notes": [
+            "One case drops into left cradle by frame 10 and stays put. Driver holds controls. Two distinct mech legs take the weight and one boot steps. Trim the static pause through the pullback."
+          ]
+        }
+      ]
+    },
+    {
+      "shot": "s08",
+      "sourceWindowsAt24fps": [
+        [
+          0,
+          120,
+          120
+        ]
+      ],
+      "generationTakes": [
+        {
+          "take": "closev1",
+          "submitted": "2026-12-01T07:14:24.174420+00:00",
+          "model": "dreamina-seedance-2-5-260628",
+          "resolution": "1080p",
+          "ratio": "9:16",
+          "seconds": 5,
+          "audio": false,
+          "prompt": "Use image 1 for Moss's identity, oxblood cargo rig geometry and ivory case in its left cradle. Stage a new moving camera angle.\n\nFive-second original action-RPG vertical game cinematic, sculpted stylized 3D anime, emphatic game poses with visible weight. Salt-worn machine enamel, amber pier lights against blue water at night. Moss, a broad adult dockworker with chunky dark curls and mustard ear defenders, pilots a stout OXBLOOD cargo mech. His face is visible above the cockpit rim. A lunch-pail-sized sealed IVORY game drum, one diagonal cobalt stripe and two fixed black end loops, rides in his LEFT cradle. Show the rig in three-quarter right-facing profile from behind the operator, right shoulder closest to the camera. Ahead, THREE massive blunt ivory lobes on a black tower close across a water channel. The lowest center lobe blocks the water like a huge pivoting floodgate.\n\nTwo short heavy steps. Moss drives his broad RIGHT shoulder up into the lowest ivory lobe. Hold the camera wide enough for contact and for the waterline beyond. His knees compress under the weight, his planted feet hold. The one lobe tilts upward on its pivot. Blue harbor water catching the pier lights appears under the gate and widens to boat height. A small chipped teal hydrofoil and its pilot's white scarf are revealed beyond. Finish with rig still holding the load and drum still in his left cradle. Single take, no writing or HUD.",
+          "references": [
+            {
+              "name": "takes/keys/moss02/review.jpg",
+              "sha256": "6fb5403e67e3f8df979d31f15dd6ed8b665bf96f108ed180472d7bc89c0f8a9f",
+              "role": "reference_image"
+            }
+          ],
+          "selected": false,
+          "status": "succeeded",
+          "notes": [
+            "The three lobes, cobalt-striped ivory case, oxblood rig and teal boat reveal are clear. Forward case touches the gate and obscures the right shoulder. Retry with the far left arm pulled back and near right shoulder leading."
+          ]
+        },
+        {
+          "take": "closev2",
+          "submitted": "2026-12-01T07:32:04.595972+00:00",
+          "model": "dreamina-seedance-2-5-260628",
+          "resolution": "1080p",
+          "ratio": "9:16",
+          "seconds": 5,
+          "audio": false,
+          "prompt": "Image 1 supplies Moss's face and oxblood work mech. Original stylized 3D game cinematic. Five seconds, one locked low three-quarter SIDE VIEW on a dark harbor pier. Frame the giant ivory gate across the RIGHT half and the mech in the LEFT half. See the mech's entire near RIGHT shoulder, a broad red armored bumper. Its far LEFT forearm stays pulled back tight against the hip, protecting the small sealed ivory game drum with a diagonal cobalt stripe. The case stays well away from the gate.\n\nAs a heavy ivory floodgate lobe swings down, Moss ducks the pilot seat and turns the mech sideways like a rugby player bracing. ONE hard rightward SIDE STEP. The red RIGHT SHOULDER PAD slams into the lobe at chest height. A clear sharp jolt and short scrape. His knees sink, his planted foot skids two inches and holds. Now the shoulder drives upward; the ivory lobe pivots up around a high hinge and blue WATER OPENS beneath it. Hold the newly opened gap with a chipped teal skiff visible beyond. Other two lobes stay still. Keep the lens on the contact between the solid red shoulder and the broad ivory surface. Exaggerated game animation timing and clear weight, distinct hold before release. No cuts or overlays.",
+          "references": [
+            {
+              "name": "takes/keys/moss02/review.jpg",
+              "sha256": "6fb5403e67e3f8df979d31f15dd6ed8b665bf96f108ed180472d7bc89c0f8a9f",
+              "role": "reference_image"
+            }
+          ],
+          "selected": true,
+          "status": "succeeded",
+          "notes": [
+            "Source frames [0,120) at 24 fps. Moss keeps the ivory case below and away from the leading red armor. The rig side-steps into contact at frame 32, bends its knees and lifts the lobe; blue water opens at frame 78, teal bow visible by frame 94. Close cropping leaves the two other plates outside the shot."
+          ]
+        }
+      ]
+    },
+    {
+      "shot": "s09",
+      "sourceWindowsAt24fps": [
+        [
+          0,
+          96,
+          96
+        ]
+      ],
+      "generationTakes": [
+        {
+          "take": "closev1",
+          "submitted": "2026-12-01T07:21:58.154969+00:00",
+          "model": "dreamina-seedance-2-5-260628",
+          "resolution": "1080p",
+          "ratio": "9:16",
+          "seconds": 4,
+          "audio": false,
+          "prompt": "Image 1 supplies Moss, rig and sealed case. Image 2 supplies the pilot Fen and her chipped teal cockpit. Match these identities, costumes and props in a newly staged handoff.\n\nSingle four-second vertical shot from an original stylized 3D anime action RPG, rich sculpted faces, carved hair, salt-worn harbor steel lit by amber lamps and blue water at night. Two players share a clear profile frame. At left Moss with dark curls and mustard ear defenders sits in a chunky oxblood dock rig. His right shoulder braces a giant ivory gate overhead. His forked left cradle offers a single sealed lunch-pail-sized IVORY game drum with one diagonal COBALT stripe and two fixed black end loops. At right, the chipped teal hydrofoil glides alongside within arm's reach, facing screen right. Fen, adult woman pilot with short swept-back black hair, navy jacket and crisp white triangular scarf, reaches up.\n\nMoss tips the cradle a handspan. Fen closes one hand around the near black loop and pulls the single drum down into the cockpit beside the wheel. At the instant of the catch the player camera travels right with Fen and settles behind her shoulder. She turns the wheel towards the clear gap of water under the gate. End with scarf and wheel in the foreground, boat already moving right. Physical handoff with space between the two vehicles. No cut, lettering or overlays.",
+          "references": [
+            {
+              "name": "takes/keys/moss02/review.jpg",
+              "sha256": "6fb5403e67e3f8df979d31f15dd6ed8b665bf96f108ed180472d7bc89c0f8a9f",
+              "role": "reference_image"
+            },
+            {
+              "name": "qa/s12/closev1/reference.jpg",
+              "sha256": "0604e408acf0feb56dc380515dfa0f59621caebbc64536a227041881578f87f2",
+              "role": "reference_image"
+            }
+          ],
+          "selected": true,
+          "status": "succeeded",
+          "notes": [
+            "Use source 0.000 through 4.000. One ivory case, cobalt stripe and black fittings transfer from the raised oxblood fork to Fen. Grip at 0.8–1.0, stow at 1.65, camera travels with her to the wheel and leaves Moss behind. Navy uniform, white scarf and teal cockpit match s12."
+          ]
+        }
+      ]
+    },
+    {
+      "shot": "s10",
+      "sourceWindowsAt24fps": [
+        [
+          0,
+          96,
+          96
+        ]
+      ],
+      "generationTakes": [
+        {
+          "take": "closev1",
+          "submitted": "2026-12-01T07:21:58.155083+00:00",
+          "model": "dreamina-seedance-2-5-260628",
+          "resolution": "1080p",
+          "ratio": "9:16",
+          "seconds": 4,
+          "audio": false,
+          "prompt": "Image 1 supplies Fen and her chipped teal cockpit. Image 2 establishes the blue-black quadruped machine hound. Match these designs and restage the boat and hounds in the wide action described below.\n\nSingle four-second vertical action shot from an original stylized 3D anime game cinematic. Wet working harbor at night, amber pier lamps split by dark teal water. High fixed three-quarter camera. A small chipped teal hydrofoil travels fast left to right through a narrow water opening beneath a massive blunt ivory floodgate. Fen, adult woman with short black hair and white triangular scarf, is planted at its wheel. Dirty yellow pontoons line the near bank. Exactly two squat blue-black mechanical hounds stand on them, one per pontoon. Each hound has one head, one torso, four chunky mechanical legs in a canine stance; its four feet have two blunt toe tines apiece.\n\nFen leans into a sliding turn: the hull yaws almost sideways, its momentum still carrying it screen right through the gap. The bright curling wake travels outward behind the hull, visibly reaches the first pontoon then the second. Each raft tips and its hound tumbles into the water, two distinct small splashes. End as the last corner of the teal stern approaches the far edge of the ivory gate. Keep pontoons in the foreground, gate and boat at middepth, each moving part visible in profile. Crisp silhouettes, one water smear at peak speed. No collision with the gate or hounds, no camera cut, no writing or HUD.",
+          "references": [
+            {
+              "name": "qa/s12/closev1/reference.jpg",
+              "sha256": "0604e408acf0feb56dc380515dfa0f59621caebbc64536a227041881578f87f2",
+              "role": "reference_image"
+            },
+            {
+              "name": "takes/keys/hound01/review.jpg",
+              "sha256": "4a72873d4e3736eab7e02d5682a1c7435d1bec3e935ef37fbb6cd84d5d3d915e",
+              "role": "reference_image"
+            }
+          ],
+          "selected": false,
+          "status": "succeeded",
+          "notes": [
+            "Completed same task download on retry after interrupted CDN read. Four-legged hounds on two separate yellow floats, boat turns side-on and travels right, wake reaches floats and both fall. The high static camera and conventional dinghy silhouette weaken the hydrofoil skid. Request low camera and raised hull with two T struts. Retain as fallback."
+          ]
+        },
+        {
+          "take": "closev2",
+          "submitted": "2026-12-01T07:34:43.063481+00:00",
+          "model": "dreamina-seedance-2-5-260628",
+          "resolution": "1080p",
+          "ratio": "9:16",
+          "seconds": 4,
+          "audio": false,
+          "prompt": "A fast four-second vertical 3D anime game shot at the waterline of a working harbor at night. Image 1 gives Fen's face, white scarf and the chipped teal paint of her ferry. Image 2 is the design of each slender four-legged machine hound. A LOW HANGING IVORY FLOODGATE forms a roof over the channel. Fen drives a short flat-decked race hydrofoil with a square stern. Its teal hull rides high on two black T-shaped foil struts that slice the water. Two staggered low yellow floating decks line the near edge, one quadruped hound standing in side profile on each. Fixed low three-quarter view wide enough to keep both decks in frame.\n\nFen BLASTS IN FROM THE LEFT already at speed. Under the gate her bow snaps toward the lens while momentum carries the whole ferry SIDEWAYS to the RIGHT. Outside foot planted, white scarf snaps back. The stern skips; a single muscular wall of spray races toward the camera. It rocks the first yellow deck on edge and spills its hound feet-first into the water. The second deck rocks and dumps its hound a beat later. The boat tears away screen right. Punchy readable staged action, fast arcs, clean silhouettes, salty painted metal, reflections of amber lamps. Two dogs throughout, one head and four attached legs apiece. One shot, no lettering.",
+          "references": [
+            {
+              "name": "qa/s12/closev1/reference.jpg",
+              "sha256": "0604e408acf0feb56dc380515dfa0f59621caebbc64536a227041881578f87f2",
+              "role": "reference_image"
+            },
+            {
+              "name": "takes/keys/hound01/review.jpg",
+              "sha256": "4a72873d4e3736eab7e02d5682a1c7435d1bec3e935ef37fbb6cd84d5d3d915e",
+              "role": "reference_image"
+            }
+          ],
+          "selected": true,
+          "status": "succeeded",
+          "notes": [
+            "Use frames [0,96). A low clear profile shows exactly two four-legged hounds on separate platforms, a fast left-to-right ferry under the ivory opening, a high curl of wake, and front then rear hound falling. Mid-skid spray hides the underwater foil hardware. The right-going hull clears before the s11 crowd reply."
+          ]
+        }
+      ]
+    },
+    {
+      "shot": "s11",
+      "sourceWindowsAt24fps": [
+        [
+          15,
+          87,
+          72
+        ]
+      ],
+      "generationTakes": [
+        {
+          "take": "closev1",
+          "submitted": "2026-12-01T07:11:23.672704+00:00",
+          "model": "dreamina-seedance-2-5-260628",
+          "resolution": "1080p",
+          "ratio": "9:16",
+          "seconds": 4,
+          "audio": false,
+          "prompt": "One four-second vertical shot from an original stylized 3D anime action game. Sculpted expressive faces, carved hair, chunky workwear. Night in a lived-in harbor, a tungsten noodle counter over deep teal water. Fixed medium shot at counter height. At left an adult noodle seller in rolled green sleeves with silver hair in a bun over one ear holds ONE broad brass ladle just above the rim of a large stationary iron cooking pot, one chipped cream bowl nearby. A porter in striped apron and a child in oversized cap wait to the right of her, watching through the rail at midheight. The square stern of a small chipped teal ferry is clearly visible in the central opening between faces, moving left to right under a hanging ivory harbor gate.\n\nThe seller quickly knocks the pot twice, each time lifting the ladle again. The child and the porter wait for the stern to pass completely beyond the ivory edge. Then the child springs up and whoops while the porter and the people behind clap a reply. The seller laughs with the ladle raised and the boat carries on to the right. Keep a clear pocket around her ladle and the stern visible between the shoulders. One camera, no cut, no lettering or HUD.",
+          "references": [],
+          "selected": true,
+          "status": "succeeded",
+          "notes": [
+            "Two timed ladle actions and distinct seller, porter, child performances. An oversized ship stays behind them as they cheer. Retry with only a small stern corner at the gatepost; clear water before the reply.",
+            "Use frames [15,87) for the three-second crowd answer. Two separate ladle knocks, then the child and porter answer and the seller hoists her ladle. Fen has cleared the gate in s10. The large background boat here reads as harbor traffic. The tighter revision was rejected by the provider; retain this original accepted personal performance."
+          ]
+        },
+        {
+          "take": "closev2",
+          "submitted": "2026-12-01T07:32:04.595772+00:00",
+          "model": "dreamina-seedance-2-5-260628",
+          "resolution": "1080p",
+          "ratio": "9:16",
+          "seconds": 4,
+          "audio": false,
+          "prompt": "Vertical 3D anime game cinematic, four continuous seconds, amber dockside noodle counter at night. Image 1 is the noodle seller and her ladle. Use the silver bun, expressive face, green work shirt and beat-up pot exactly. Establish a NEW angle from the stall toward the gate. Keep her and the small stooped child in the left half of the foreground. A porter waits behind the child. A tall narrow ivory gatepost is at the right third. Through a clear opening between the seller and gatepost we see ONLY THE LAST FOOT of the flat teal stern of a SMALL OPEN SPEEDBOAT already leaving, fast to screen right on blue water.\n\n0 to 1.5 seconds: a quick knock of brass ladle against pot rim, lift, a second knock. Everyone watches and waits. During the two knocks the last teal corner slips past the ivory post and completely OUT THE RIGHT EDGE. 1.5 to 2 seconds: hold the EMPTY WATER in view. Now the child springs up, the porter claps in reply and the seller laughs and hoists the ladle. Faces pop into joyful distinct expressions. Boat is gone when anyone cheers. Fixed camera. No cuts or words.",
+          "references": [
+            {
+              "name": "qa/s11/closev1/seller-costume.jpg",
+              "sha256": "7b6b960af19e70ff2012f9ecb308f8dde7fc86fbb56026f06a6a3eacca63ee84",
+              "role": "reference_image"
+            }
+          ],
+          "selected": false,
+          "status": "failed",
+          "notes": []
+        }
+      ]
+    },
+    {
+      "shot": "s12",
+      "sourceWindowsAt24fps": [
+        [
+          0,
+          120,
+          120
+        ]
+      ],
+      "generationTakes": [
+        {
+          "take": "closev1",
+          "submitted": "2026-12-01T07:10:42.910356+00:00",
+          "model": "dreamina-seedance-2-5-260628",
+          "resolution": "1080p",
+          "ratio": "9:16",
+          "seconds": 5,
+          "audio": false,
+          "prompt": "Single continuous five-second vertical epilogue of an original action RPG trailer. Contemporary stylized 3D anime game cinematic, sculpted expressive faces, carved dark hair, rich painterly surfaces on solid 3D shapes, warm tungsten against deep petrol blue at night. Very clear portrait-scale shapes.\n\nLocked camera riding the stern of a salt-chipped teal work hydrofoil. Fen, adult woman pilot with short swept-back black hair, navy work jacket and a crisp white triangular scarf, fills lower left in three-quarter profile with one hand on the worn wheel. She looks right towards a hillside of dark terraced housing across water. An immense black tower with three blunt ivory petals and one square amber mechanical eye is distant at far right. Quiet indigo sky across upper center. During the first two seconds three successive blocks of apartments light up amber, nearest then middle then far, each stays lit. At 2 seconds the distant tower deliberately swivels its square eye toward Fen. Her eyes track it first, then her chin and shoulders turn to face it; she squares up at the wheel. Hold this resolved composition through the final two seconds. Cloth moves in salt wind, harbor water softly reflects the three blocks. No cut, text, logo or graphics.",
+          "references": [],
+          "selected": true,
+          "status": "succeeded",
+          "notes": [
+            "Use source 0.000 through 5.000. Serial window clusters light at 0.67–1.33. The square amber tower eye turns before Fen follows it. Hold Fen and the eye for the final objective. The district lights appear in small clusters."
+          ]
+        }
+      ]
+    }
+  ],
+  "sound": [
+    {
+      "name": "wet-market",
+      "started": "2026-12-01T05:45:07.771090+00:00",
+      "finished": "2026-12-01T05:45:09.934973+00:00",
+      "sha256": "f79afb1e4acfdcca3a169fa8f2baa51697821ea378bb60659c226838f3a392af",
+      "provider": "ElevenLabs",
+      "status": "succeeded",
+      "controls": {
+        "text": "Street perspective in a busy fictional covered fish market built on a wet pier. Canvas flaps in the wind, wooden crates slide, several indistinct voices behind the stalls, hemp ropes creak, a stallholder sets down a heavy basket. Lively working people. Natural location ambience, no intelligible words. No music or rhythmic beat.",
+        "duration_seconds": 5.0,
+        "prompt_influence": 0.58,
+        "model_id": "eleven_text_to_sound_v2"
+      }
+    },
+    {
+      "name": "loader-hydraulics",
+      "started": "2026-12-01T05:45:09.936085+00:00",
+      "finished": "2026-12-01T05:45:12.137059+00:00",
+      "sha256": "12de59467b86b8c3f45a6f8b56a97be2abd84894679ed1a16272fdaad85f920a",
+      "provider": "ElevenLabs",
+      "status": "succeeded",
+      "controls": {
+        "text": "Close sound effect of a huge old hydraulic cargo loader awakening on a wet wharf. One robust piston compresses, two heavy fork mechanisms unfold and lock in with a deep mechanical chock, pressure releases. Texture of worn machinery and a large space. One continuous 3 second movement. No music, no voices, no action trailer hit.",
+        "duration_seconds": 3.2,
+        "prompt_influence": 0.58,
+        "model_id": "eleven_text_to_sound_v2"
+      }
+    },
+    {
+      "name": "harbor-tide",
+      "started": "2026-12-01T05:45:12.138169+00:00",
+      "finished": "2026-12-01T05:45:14.230369+00:00",
+      "sha256": "9ff19de6b10c6ec6eceb8ea86a5c5c3f5c5bf8a38f93a6b151d15940486f5a39",
+      "provider": "ElevenLabs",
+      "status": "succeeded",
+      "controls": {
+        "text": "A quiet harbor on the far side of a futuristic city. Short, intimate location recording of gently lifting brackish water lapping against dock pilings and a single wooden pontoon creak. Little waves move in stereo. No voices, birds, engines or music.",
+        "duration_seconds": 4.0,
+        "prompt_influence": 0.58,
+        "model_id": "eleven_text_to_sound_v2"
+      }
+    },
+    {
+      "name": "iri",
+      "started": "2026-12-01T05:45:19.789108+00:00",
+      "finished": "2026-12-01T05:45:20.370525+00:00",
+      "sha256": "28f2b1955e556843fca4faac0ebd67ab2ad298becf8c3c236d07b7f4b44a60ca",
+      "provider": "ElevenLabs",
+      "status": "succeeded",
+      "controls": {
+        "text": "Still rattles.",
+        "model_id": "eleven_multilingual_v2",
+        "voice_settings": {
+          "stability": 0.57,
+          "similarity_boost": 0.73,
+          "style": 0.09,
+          "use_speaker_boost": false
+        }
+      }
+    },
+    {
+      "name": "moss",
+      "started": "2026-12-01T05:45:20.371344+00:00",
+      "finished": "2026-12-01T05:45:21.015607+00:00",
+      "sha256": "5b26d444bb3b5cb7eeb673fa9d26d68cd4d1f22cab851cb1230a5ba3aa1a122b",
+      "provider": "ElevenLabs",
+      "status": "succeeded",
+      "controls": {
+        "text": "Down here.",
+        "model_id": "eleven_multilingual_v2",
+        "voice_settings": {
+          "stability": 0.57,
+          "similarity_boost": 0.73,
+          "style": 0.09,
+          "use_speaker_boost": false
+        }
+      }
+    },
+    {
+      "name": "fen",
+      "started": "2026-12-01T05:45:21.016093+00:00",
+      "finished": "2026-12-01T05:45:21.460094+00:00",
+      "sha256": "139139d6cd50e53dce8e8db119299327212418eb5184935d219b232806eef536",
+      "provider": "ElevenLabs",
+      "status": "succeeded",
+      "controls": {
+        "text": "Got it.",
+        "model_id": "eleven_multilingual_v2",
+        "voice_settings": {
+          "stability": 0.57,
+          "similarity_boost": 0.73,
+          "style": 0.09,
+          "use_speaker_boost": false
+        }
+      }
+    },
+    {
+      "name": "solo-whoop",
+      "started": "2026-12-01T07:12:58.661858+00:00",
+      "finished": "2026-12-01T07:13:00.880843+00:00",
+      "sha256": "540dc3d3e88e443eb3ebd68454cbbb18312b19d097b1971fbb819850c6fe40a1",
+      "provider": "ElevenLabs",
+      "status": "succeeded",
+      "controls": {
+        "text": "One bright, high, spontaneous celebratory whoop from a youthful spectator who has just seen their favorite player make the winning move. Draws a breath then one excited rising woo fading down with a delighted chuckle. Dry, single voice close to microphone, no words, group or music.",
+        "duration_seconds": 2.5,
+        "prompt_influence": 0.6,
+        "model_id": "eleven_text_to_sound_v2"
+      }
+    },
+    {
+      "name": "quay-cheer",
+      "started": "2026-12-01T07:12:58.661527+00:00",
+      "finished": "2026-12-01T07:13:01.045128+00:00",
+      "sha256": "405a4f146024ee90b76c38d3c8213840428a5a9cd8cd3ec39d9f1c3fa456f69e",
+      "provider": "ElevenLabs",
+      "status": "succeeded",
+      "controls": {
+        "text": "A crowd of thirty dock workers and families gathered outside at a small harbor sports event. A sharp intake of breath then everyone bursts into joyful cheering. Spontaneous overlapping human whoops, open vowels, a few hands slapping the rail, expressive release, the cheer dies down naturally. Medium distance field recording from their side of the water. Clean isolated crowd sound, no spoken words, no music, no announcer.",
+        "duration_seconds": 5,
+        "prompt_influence": 0.6,
+        "model_id": "eleven_text_to_sound_v2"
+      }
+    },
+    {
+      "name": "foil-wash",
+      "started": "2026-12-01T07:13:00.882452+00:00",
+      "finished": "2026-12-01T07:13:03.631950+00:00",
+      "sha256": "4639166e8bfd677ba8c5ed01b427529a3cee6601a3f57aa4b1a95a29081a235e",
+      "provider": "ElevenLabs",
+      "status": "succeeded",
+      "controls": {
+        "text": "A fast hydrofoil hull sideslips past the near pier in salt water, from a high glassy hiss and hollow hull chatter into a ripping wide spray. Water pushes into a hollow wooden pontoon with a low gulp at the end. Close foley recording, highly detailed water textures. No engine, music or voices.",
+        "duration_seconds": 4.5,
+        "prompt_influence": 0.6,
+        "model_id": "eleven_text_to_sound_v2"
+      }
+    },
+    {
+      "name": "runner-skid",
+      "started": "2026-12-01T07:13:01.046118+00:00",
+      "finished": "2026-12-01T07:13:03.663807+00:00",
+      "sha256": "a8a5cbc212c3c5fa149e17822aa78e83b648e2a2cfb61f96ec2e1b65325c8328",
+      "provider": "ElevenLabs",
+      "status": "succeeded",
+      "controls": {
+        "text": "Foley isolated close microphone. A hard rubber runner wrapped in a narrow steel strip scrapes sideways across wet rough concrete, a tightly pitched squeal at the end then it lifts clean off. Fast, physical little skitter of gravel underneath the continuous scrape. No voices or music.",
+        "duration_seconds": 3,
+        "prompt_influence": 0.6,
+        "model_id": "eleven_text_to_sound_v2"
+      }
+    },
+    {
+      "name": "dock-splash",
+      "started": "2026-12-01T07:13:03.632930+00:00",
+      "finished": "2026-12-01T07:13:05.535479+00:00",
+      "sha256": "993a4089c2435751ae75ef616744cf67ea5f87db284e2cc9d899a949a65f5942",
+      "provider": "ElevenLabs",
+      "status": "succeeded",
+      "controls": {
+        "text": "One weighty mechanical object drops a short distance into dark harbor water, a tight smack followed by a hollow gulp and a pretty spray of individual drops splattering onto a wet hollow wood pontoon. Isolated medium close stereo foley outdoors. No engine, no voices, no music.",
+        "duration_seconds": 2.6,
+        "prompt_influence": 0.6,
+        "model_id": "eleven_text_to_sound_v2"
+      }
+    },
+    {
+      "name": "chain-load",
+      "started": "2026-12-01T07:13:03.664462+00:00",
+      "finished": "2026-12-01T07:13:05.713014+00:00",
+      "sha256": "596e9189fbf5d0cbb8576c2554a86e42b23c79abe485d5f7ae667f5f4396de8f",
+      "provider": "ElevenLabs",
+      "status": "succeeded",
+      "controls": {
+        "text": "Close-up foley of a giant dock gate flexing under load. Rubber pad against a lacquered steel surface makes a brief rising squeal, followed by a deep textured creak of plate steel under tension. Slow heavy elastic movement, chain links creak separately. No crash, impact, music or voices.",
+        "duration_seconds": 2.8,
+        "prompt_influence": 0.6,
+        "model_id": "eleven_text_to_sound_v2"
+      }
+    },
+    {
+      "name": "scarf",
+      "started": "2026-12-01T07:13:05.536652+00:00",
+      "finished": "2026-12-01T07:13:07.833428+00:00",
+      "sha256": "96164ad2579e97e5676b46ec7a29977475f0fa4c3227cfa32ab449eee3c30751",
+      "provider": "ElevenLabs",
+      "status": "succeeded",
+      "controls": {
+        "text": "Very close microphone on a little square of stiff woven sailcloth tied to a railing in salt wind, two clean short flaps, a soft cloth rustle, a moment of air. Delicate and tactile, fabric only, no music or voices.",
+        "duration_seconds": 2.5,
+        "prompt_influence": 0.6,
+        "model_id": "eleven_text_to_sound_v2"
+      }
+    }
+  ]
+}

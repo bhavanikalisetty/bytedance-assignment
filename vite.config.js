@@ -13,6 +13,11 @@ export default defineConfig(({ mode }) => {
     define: {
       __PUBLIC_FILM_FILES__: JSON.stringify(
         [
+          "vault.webp",
+          "fen.webp",
+          "wake.webp",
+          "harbor-mix.m4a",
+          "production-log.json",
           "iri.webp",
           "harbor.webp",
           "relay.webp",

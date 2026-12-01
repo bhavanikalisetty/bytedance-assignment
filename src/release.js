@@ -2,6 +2,9 @@ const available = new Set(__PUBLIC_FILM_FILES__);
 export const releaseUrl = (name) =>
   available.has(name) ? "/film/" + name : "";
 export const filmStills = [
+  { name: "vault.webp", title: "The vault", note: "Seedance shot 04 · Selected take" },
+  { name: "wake.webp", title: "Fen’s wake", note: "Seedance shot 10 · Selected take" },
+  { name: "fen.webp", title: "The second Shutter", note: "Seedance shot 12 · Selected take" },
   { name: "harbor.webp", title: "The Shutter", note: "Seedream harbor key" },
   {
     name: "iri.webp",
