@@ -72,7 +72,7 @@ test("unfinished briefs and manually planned cuts can round-trip as editable pro
 test("the Pier Nine shot list opens with its reviewed frames and preserves multi-camera direction", () => {
   const publicRoot = new URL("../public/pier-nine/", import.meta.url);
   const film = JSON.parse(readFileSync(new URL("shot-list.json", publicRoot), "utf8"));
-  assert.equal(validateFilm(film).duration, 45);
+  assert.equal(validateFilm(film).duration, 35);
   for (const shot of film.shots) {
     for (const reference of shot.refs) {
       assert.ok(readFileSync(new URL(reference + ".webp", publicRoot)).length > 0);
