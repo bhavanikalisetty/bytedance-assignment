@@ -2,9 +2,7 @@ import { defineConfig, loadEnv } from "vite";
 import { existsSync } from "node:fs";
 import handler from "./api/studio.js";
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), "STUDIO_");
   for (const [k, v] of Object.entries({
-    ...env,
     ...loadEnv(mode, process.cwd(), "DIRECTOR_"),
     ...loadEnv(mode, process.cwd(), "SEEDREAM_"),
   }))

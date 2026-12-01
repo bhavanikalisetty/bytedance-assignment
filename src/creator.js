@@ -54,9 +54,12 @@ export function creatorPage(projects, draft, safe) {
   const options = ["9:16", "16:9", "1:1", "3:4", "4:3"]
     .map(v=>`<option ${v===(draft.ratio||"9:16")?"selected":""}>${v}</option>`).join("");
   const saved = projects.filter(q=>!isBlankProject(q));
-  return `${siteHeader("create")}<main class="creator"><header class="creator-intro"><div><h1>Workflow builder</h1><p>Plan a film, compare test shots and build a cut from the takes you choose.</p></div><button class="nav-utility" data-action="connections">Connections</button></header>
+  return `${siteHeader("create")}<main class="creator"><header class="creator-intro"><div><h1>Workflow builder</h1><p>Edit your own footage, generate a film with AI, or cut the two together.</p></div><button class="nav-utility" data-action="connections">Connections</button></header>
   <div class="creator-grid"><section class="brief-panel"><h2>Start a project</h2><form id="create-film"><label class="create-label" for="idea">What happens in your film?</label>
   <textarea name="brief" id="idea" placeholder="Describe the characters, setting and action." maxlength="24000" required>${safe(draft.brief||"")}</textarea>
+  <div class="brief-attachments" id="moodboard-files"><strong>Moodboard references</strong><button type="button" data-action="draft-attach">Attach images or videos</button><ul id="brief-references" aria-live="polite"></ul></div>
+  <label class="creator-field"><span>Visual direction <small>(optional)</small></span><input name="inspiration" value="${safe(draft.inspiration||"")}" placeholder="A film, a color palette, a camera move…"></label>
+  <div class="brief-attachments" id="source-footage"><strong>Your footage <small>(optional)</small></strong><button type="button" data-action="draft-footage">Add recorded clips</button><ul id="brief-footage" aria-live="polite"></ul></div>
   <label class="creator-field"><span>Working title <small>(optional)</small></span><input name="title" maxlength="180" value="${safe(draft.title||"")}" placeholder="Untitled film"></label>
   <div class="format-row"><label class="creator-field"><span>Aspect ratio</span><select name="ratio">${options}</select></label><label class="creator-field"><span>Runtime in seconds</span><input type="number" name="duration" min="4" max="180" step="1" required value="${safe(draft.duration||48)}"></label></div>
   <button type="submit" class="primary create-submit">Create project</button></form></section>

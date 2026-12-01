@@ -49,6 +49,25 @@ test("an unconnected request stops before a provider call", async (t) => {
   const r = await call({ op: "status", id: "cgt-test-001" });
   assert.equal(r.statusCode, 400);
 });
+test("a legacy access code cannot run a generation on a hosted key", async (t) => {
+  t.mock.method(globalThis, "fetch", () => assert.fail("unexpected network call"));
+  const previous = [process.env.STUDIO_ACCESS_CODE, process.env.STUDIO_ARK_KEY];
+  process.env.STUDIO_ACCESS_CODE = "fixture-code";
+  process.env.STUDIO_ARK_KEY = "fixture-host-key";
+  try {
+    const result = await call(
+      { op: "create", prompt: "A kite turns.", ratio: "9:16", seconds: 4 },
+      { "x-studio-code": "fixture-code" },
+    );
+    assert.equal(result.statusCode, 400);
+    assert.match(result.value.error, /Connections/);
+  } finally {
+    for (const [index, key] of ["STUDIO_ACCESS_CODE", "STUDIO_ARK_KEY"].entries()) {
+      if (previous[index] === undefined) delete process.env[key];
+      else process.env[key] = previous[index];
+    }
+  }
+});
 test("visual reviewer returns structured feedback; editorial style only accompanies copy", async (t) => {
   const inputs = [];
   t.mock.method(globalThis, "fetch", async (_, o) => {

@@ -31,6 +31,13 @@ import {
   saveBlob,
   src,
   smallImage,
+  moodboardAccept,
+  draftReferences,
+  attachReferences,
+  removeDraftReference,
+  saveNewBrief,
+  planningImage,
+  musicHitNear,
   saveFile,
   frameAt,
   videoInfo,
@@ -46,7 +53,8 @@ let p,
   toastTimer,
   activeRun = false,
   renderPass = 0;
-const creds = { ARK: "", OPENAI: "", ELEVEN: "", code: "" };
+dialog.addEventListener("close",()=>dialog.querySelectorAll("video").forEach(v=>v.pause()));
+const creds = { ARK: "", OPENAI: "", ELEVEN: "" };
 const titles = ["Workbench", "Mood board", "Shot list", "Sound", "Notebook"];
 const icons = ["▦", "▧", "▤", "♩", "≡"];
 const safe = (x) =>
@@ -193,7 +201,7 @@ function coverImage(a, cls = "", alt = "") {
     : "";
 }
 const usableRef = (a) =>
-  !!a.usable &&
+  a.kind !== "video" && !!a.usable &&
   (!p.huntEdition || ["Seedream", "Seedance"].includes(a.provider));
 const refList = (s) =>
   s?.refs
@@ -260,7 +268,7 @@ function board() {
     heading(
       "Mood board",
       f.mission,
-      btn("image", "Add references", "primary") +
+      btn("image", "Attach images or videos", "primary") + btn("footage", "Add recorded clips") +
         btn("copy", "Draft treatment") +
         btn("print", "Print / PDF") +
         ((p.huntEdition || p.pierNineEdition)
@@ -270,7 +278,7 @@ function board() {
               : "")
           : ""),
     ) +
-    `<div class="boardimgs">${p.assets.map((a) => `<figure>${coverImage(a)}<figcaption><b>${safe(a.name)}</b> · ${a.usable ? "Production reference" : "Inspiration only"}<br>${safe(a.note)} <button class="quiet small noprint" data-action="asset-edit" data-id="${a.id}">Edit</button> ${pinButton(a)}</figcaption></figure>`).join("")}</div>
+    `<div class="boardimgs">${p.assets.map((a) => `<figure>${a.kind === "video" ? `<video controls playsinline preload="metadata" data-asset="${attr(a.id)}" aria-label="${attr(a.name)}"></video>` : coverImage(a)}<figcaption><b>${safe(a.name)}</b> · ${a.purpose === "footage" ? "Recorded footage" : a.usable ? "Production reference" : "Inspiration"}<br>${safe(a.note)} <button class="quiet small noprint" data-action="asset-edit" data-id="${attr(a.id)}">Edit</button> ${pinButton(a)}</figcaption></figure>`).join("")}</div>
   <div class="palette">${(f.palette || [])
     .filter((c) => /^#[0-9a-f]{6}$/i.test(c.hex))
     .map(
@@ -319,7 +327,7 @@ function shotList() {
   ${heading(s.name, "", btn("editshot", "Edit directions", "small"), "h2")}<p>${safe(s.action)}</p><p class="desc"><strong>Camera</strong> · ${safe(s.camera)}</p>
   <p class="desc"><strong>Sound</strong> · ${safe(s.sound)}</p><details><summary>Model prompt and references</summary><pre>${safe(shotPrompt(f, s, refList(s)))}</pre><div class="controls">${btn("editshot", "Assign references", "small")}${btn("still", "Generate Seedream key", "small")}</div></details>
   <div class="box"><b>Continuity check</b><p>${safe(s.check)} ${safe(continuityCheck(s))}</p><b>If the take misses</b><p>${safe(s.repair)}</p></div>
-  ${originalSequence}<div class="headrow"><h2>${p.pierNineEdition ? "Takes in this copy" : "Takes"}</h2><div class="controls">${btn("importtake", "Import take", "small")}${btn("generate", "Generate take", "primary")}</div></div>
+  ${originalSequence}<div class="headrow"><h2>${p.pierNineEdition ? "Takes in this copy" : "Takes"}</h2><div class="controls">${p.assets.some(a=>a.purpose==="footage") ? btn("use-footage","Use recorded clip","small") : ""}${ts.filter(t=>t.blob).length>1 ? btn("compare","Compare takes","small") : ""}${btn("importtake", "Import take", "small")}${btn("generate", "Generate take", "primary")}</div></div>
   ${
     ts.length
       ? ts
@@ -339,7 +347,7 @@ function sound() {
   const cues = p.film.shots
     .map(
       (sh) =>
-        `<div class="row"><span class="time">${shotTimes(sh.id)}s</span><div><b>${safe(sh.name)}</b><p>${safe(sh.sound)}</p></div></div>`,
+        `<li class="cue-row"><span class="cue-time">${shotTimes(sh.id)}s</span><div><b>${safe(sh.name)}</b><p>${safe(sh.sound)}</p></div></li>`,
     )
     .join("");
   return (
@@ -350,7 +358,7 @@ function sound() {
         btn("voice", "Generate voice") +
         btn("foley", "Generate effect"),
     ) +
-    `<div class="grid two">${p.tracks.map((t) => `<article class="card"><span class="time">${safe(t.kind)} · ${t.offset || 0} s</span><h3>${safe(t.name)}</h3><audio controls data-track="${attr(t.id)}"></audio><div class="controls">${btn("trackedit", "Timing & level", "small", t.id)}${btn("toggletrack", t.enabled === false ? "Enable" : "Mute", "small", t.id)}</div></article>`).join("")}</div><div class="box" style="margin-top:16px">Import your own Suno export, score, or foley. A full mix replaces take audio. Overlays are added at their timeline offset.</div><h2 style="margin-top:25px">Cue sheet</h2>${cues}`
+    `<div class="grid two">${p.tracks.map((t) => `<article class="card"><span class="time">${safe(t.kind)} · ${t.offset || 0} s</span><h3>${safe(t.name)}</h3><audio controls data-track="${attr(t.id)}"></audio><div class="controls">${btn("trackedit", "Timing & level", "small", t.id)}${t.kind==="music" && p.film.shots.length ? btn("sync-music","Align a music hit","small",t.id) : ""}${btn("toggletrack", t.enabled === false ? "Enable" : "Mute", "small", t.id)}</div></article>`).join("")}</div><div class="box" style="margin-top:16px">Import a score from <a href="https://suno.com/create" target="_blank" rel="noreferrer">Suno</a> or add your own audio. Music can dip under voices and take audio. Place effects at the times in the cue sheet.</div><section class="cue-sheet" id="cue-sheet"><h2>Cue sheet</h2><ol>${cues}</ol></section>`
   );
 }
 function releaseLinks() {
@@ -432,17 +440,29 @@ async function savedProjects() {
       ),
     );
 }
+let briefReferences = [];
+function showBriefReferences() {
+  for (const [id,footage] of [["brief-references",false],["brief-footage",true]]) {
+    const list = document.getElementById(id);
+    if (list) list.innerHTML = briefReferences.filter(a => (a.purpose === "footage") === footage).map(a =>
+      `<li><span>${safe(a.name)}</span><button type="button" class="quiet small" data-action="draft-remove" data-id="${attr(a.id)}" aria-label="Remove ${attr(a.name)}">Remove</button></li>`
+    ).join("");
+  }
+}
 async function home() {
   releaseEditor?.();
   onHome = true;
-  history.replaceState(null, "", "/create");
-  const projects = await savedProjects();
+  const focusAttachments = location.hash === "#moodboard-files";
+  history.replaceState(null, "", focusAttachments ? "/create#moodboard-files" : "/create");
+  const [projects, references] = await Promise.all([savedProjects(),draftReferences()]);
+  briefReferences = references;
   const draft = readDraft();
   if (isBlankProject(p)) {
     draft.ratio ??= p.film.ratio;
     draft.duration ??= p.film.duration;
   }
   root.innerHTML = creatorPage(projects, draft, safe);
+  showBriefReferences();
   const form = document.getElementById("create-film");
   form.addEventListener("input", () => storeDraft(form));
   form.addEventListener("submit", async (e) => {
@@ -459,15 +479,18 @@ async function home() {
         throw Error("Write a film brief first.");
       }
       await acquireEditor();
-      if (!isBlankProject(p)) p = project(emptyFilm());
-      Object.assign(p.film, {
+      const next = isBlankProject(p) ? structuredClone(p) : project(emptyFilm());
+      Object.assign(next.film, {
         title: String(data.get("title")).trim() || "Untitled film",
         brief: idea,
+        look: String(data.get("inspiration") || "").trim(),
         duration: Number(data.get("duration")),
         ratio: data.get("ratio"),
       });
-      event("Brief created", p.film.title);
-      await save();
+      next.events.push({time:new Date().toISOString(),kind:"Brief created",detail:next.film.title});
+      await saveNewBrief(next, briefReferences);
+      p = next;
+      briefReferences = [];
       storeDraft(null);
       tabs("Workbench");
     } catch (err) {
@@ -477,7 +500,8 @@ async function home() {
       handling = false;
     }
   });
-  scrollTo(0, 0);
+  if (focusAttachments) document.getElementById("moodboard-files").scrollIntoView({block:"center"});
+  else scrollTo(0, 0);
 }
 async function render() {
   if (onHome) return home();
@@ -506,11 +530,11 @@ async function render() {
 function settings() {
   modal(
     "Connections",
-    `<p>Keys stay in this tab’s memory and go to the studio server only for the provider you choose. Use your own account or the host’s access code.</p>${field("ark", "BytePlus ModelArk key", creds.ARK, "password")}${field("openai", "OpenAI API key", creds.OPENAI, "password")}${field("eleven", "ElevenLabs API key", creds.ELEVEN, "password")}${field("code", "Private studio access code", creds.code, "password")}${btn("keys-save", "Use connections", "primary")}`,
+    `<p>Keys stay in this tab’s memory and go to the studio server only for the provider you choose. Add the keys you want to use.</p>${field("ark", "BytePlus ModelArk key", creds.ARK, "password")}${field("openai", "OpenAI API key", creds.OPENAI, "password")}${field("eleven", "ElevenLabs API key", creds.ELEVEN, "password")}${btn("keys-save", "Use connections", "primary")}`,
   );
 }
 async function api(op, provider, data = {}) {
-  if (!creds[provider] && !creds.code) {
+  if (!creds[provider]) {
     settings();
     throw Error("Add a connection, then repeat the action.");
   }
@@ -524,7 +548,6 @@ async function api(op, provider, data = {}) {
     headers: {
       "Content-Type": "application/json",
       "x-provider-key": creds[provider] || "",
-      "x-studio-code": creds.code || "",
     },
     body: request,
   });
@@ -815,10 +838,18 @@ async function makeTrack(blob, name, kind = "overlay", offset = 0) {
     name,
     kind,
     offset,
-    gain: 1,
+    gain: kind === "music" ? .45 : 1,
+    duck: kind === "music",
     enabled: true,
   });
   await save();
+}
+async function importSound(file,name) {
+  const kind = val("import-kind") || "music";
+  await makeTrack(file,name,kind);
+  event("Audio imported", name, {trackType: kind});
+  await save();
+  dialog.close();render();
 }
 function buildNote() {
   const f = p.film,
@@ -828,7 +859,7 @@ function buildNote() {
     Object.entries(
       accepted.reduce(
         (v, e) => (
-          (v[e.provider || "Other"] = (v[e.provider || "Other"] || 0) + 1),
+          (v[e.model || e.provider || "Other"] = (v[e.model || e.provider || "Other"] || 0) + 1),
           v
         ),
         {},
@@ -842,45 +873,52 @@ function buildNote() {
       0,
     ) / 60000,
   );
-  const chosen = f.shots
-    .map((s) => {
-      const t = sel(s.id);
-      return t
-        ? s.name +
-            " — " +
-            t.label +
-            " (" +
-            (t.providerId ? "Seedance" : "imported") +
-            ", in " +
-            (t.inPoint || 0) +
-            "s)"
-        : "";
-    })
-    .filter(Boolean);
+  const directorRequests = new Map();
+  for (const e of p.events) {
+    if (e.directorModel) directorRequests.set(e.directorModel, (directorRequests.get(e.directorModel) || 0) + 1);
+  }
+  const selected = f.shots.map(s=>[s,sel(s.id)]).filter(([,t])=>t);
+  const chosen = selected.map(([s,t]) => s.name + " · " + t.label + " · " + (t.provider || (t.providerId ? "Seedance" : "Imported footage")) + " · in at " + (t.inPoint || 0) + "s");
+  const tested = f.shots.filter(s=>p.takes.some(t=>t.shot===s.id && (t.reviewReason || t.review || t.problem))).slice(0,3);
+  const revisions = tested.map(s => {
+    const takes=p.takes.filter(t=>t.shot===s.id);
+    const observations=takes.filter(t=>t.reviewReason || t.review || t.problem).map(t=>t.label+" · "+(t.reviewReason || t.review || t.problem));
+    const kept=sel(s.id);
+    return [s.name,...observations,kept ? "Chosen take: "+kept.label : "Selection pending"].join("\n");
+  });
+  const controls=p.events.filter(e=>e.prompt && e.kind==="Generation accepted").map(e=>
+    [e.shot,e.model || e.provider,e.controls ? JSON.stringify(e.controls) : "",e.prompt.slice(0,200)].filter(Boolean).join(" · "));
+  const times=p.events.map(e=>Date.parse(e.time)).filter(Number.isFinite).sort((a,b)=>a-b);
+  const activeEstimate=Math.round(times.reduce((total,t,i)=>i && t-times[i-1]<=90000 ? total+t-times[i-1] : total,0)/60000);
   return [
     f.title + " / " + f.mission,
     ...(p.pierNineEdition ? [releaseSummary, "Published production record", ...projectRecord.models.map(m => m.name + ": " + m.requests + " requests, " + m.outputs + " " + m.unit), projectRecord.activeCut + " on the heist. " + projectRecord.activeAssignment + " across the assignment.", projectRecord.accounting, projectRecord.studies, projectRecord.timeMethod, "Work in this copy"] : []),
     f.treatment || f.brief,
     "Planning and references",
     f.look,
+    p.assets.map(a=>[a.name,a.purpose==="footage"?"Recorded footage":a.kind==="video"?"Video reference":"Image reference",a.note].filter(Boolean).join(" · ")).join("\n"),
     (f.references || []).map((r) => r.title + " · " + r.note).join("\n"),
     "Storyboard and controls",
     f.shots
       .map((s) => s.id + " " + s.name + " · " + s.seconds + "s")
       .join(", "),
+    controls.join("\n"),
     "Take selection",
     chosen.join("\n") || "No takes selected yet.",
+    ...(revisions.length ? ["Difficult shots",revisions.join("\n\n")] : []),
     "Edit and review decisions",
     notes.join("\n") || "No review decisions recorded yet.",
     "Time and generations",
     (p.timers.length
       ? mins + " minutes recorded."
-      : "Active work time has not been recorded.") +
+      : activeEstimate ? "About " + activeEstimate + " minutes between logged actions less than 90 seconds apart. No work timer ran." : "Too few timed actions to estimate work time.") +
       " Accepted generations: " +
       counts +
       ".",
+    ...Array.from(directorRequests, ([model, count]) => model + " · " + count + (count === 1 ? " successful directing request" : " successful directing requests")),
+    ...(p.tracks.length ? ["Sound edit"] : []),
     p.tracks
-      .map((t) => t.name + " (" + t.kind + ", " + t.offset + "s)")
+      .map((t) => [t.name, t.kind, "at " + (t.offset || 0) + "s", "source in " + (t.sourceStart || 0) + "s", "gain " + (t.gain ?? 1), t.kind === "music" && t.duck ? "ducked under voice and take audio" : "", t.enabled === false ? "muted" : ""].filter(Boolean).join(" · "))
       .join("\n"),
   ]
     .filter(Boolean)
@@ -973,6 +1011,21 @@ function pinButton(a) {
       )
     : "";
 }
+function useFootage(asset, shot, inPoint) {
+  const take = {id:uid(),shot:shot.id,label:asset.name,kind:"video",provider:"Recorded footage",sourceAsset:asset.id,blob:asset.blob,sha256:asset.sha256,status:"saved",inPoint,created:new Date().toISOString()};
+  p.takes.push(take);
+  p.selected[shot.id] = take.id;
+  event("Recorded clip selected",asset.name,{shot:shot.id,take:take.id,inPoint});
+}
+async function chooseBoardFiles(inProject, purpose) {
+  const accept = purpose === "footage" ? "video/mp4,video/webm,video/quicktime,.mov" : moodboardAccept;
+  const files = await picker(accept,true);
+  if (!files.length) return;
+  await attachReferences(files,inProject ? p : null,purpose);
+  if (inProject) return render();
+  briefReferences = await draftReferences();
+  showBriefReferences();
+}
 const actions = {
   home,
   prompts: () => {
@@ -1056,7 +1109,8 @@ const actions = {
       evidence: buildNote(),
     });
     p.summary = x.text;
-    event("Narration drafted", "Derived from the production record.");
+    p.automaticNote = false;
+    event("Narration drafted", "Derived from the production record.", {directorModel: x.model});
     await save();
     render();
   },
@@ -1072,7 +1126,6 @@ const actions = {
     creds.ARK = val("ark");
     creds.OPENAI = val("openai");
     creds.ELEVEN = val("eleven");
-    creds.code = val("code");
     dialog.close();
     message("Connections set for this tab.");
   },
@@ -1129,34 +1182,21 @@ const actions = {
       await importProject(f);
     }
   },
-  image: async () => {
-    const files = await picker("image/png,image/jpeg,image/webp", true);
-    for (const f of files) {
-      const id = uid();
-      await smallImage(f);
-      p.assets.push({
-        id,
-        kind: "image",
-        blob: await saveBlob(f),
-        sha256: await sha(f),
-        name: f.name,
-        usable: false,
-        note: "",
-        source: "Upload",
-      });
-    }
-    if (files.length) {
-      event("References added", files.map((f) => f.name).join(", "));
-      await save();
-      render();
-    }
+  "draft-attach": () => chooseBoardFiles(false,"inspiration"),
+  "draft-footage": () => chooseBoardFiles(false,"footage"),
+  "draft-remove": async id => {
+    await removeDraftReference(id);
+    briefReferences = await draftReferences();
+    showBriefReferences();
   },
+  image: () => chooseBoardFiles(true,"inspiration"),
+  footage: () => chooseBoardFiles(true,"footage"),
   "asset-edit": (id) => {
     const a = p.assets.find((a) => a.id === id);
     modal(
-      "Reference image",
+      a.kind === "video" ? "Reference video" : "Reference image",
       field("an", "Name", a.name) +
-        (a.source === "Upload"
+        (a.source === "Upload" && a.kind !== "video"
           ? '<label class="field">Image source<select id="origin"><option value="">Uploaded inspiration</option><option value="Seedream" ' +
             (a.provider === "Seedream" ? "selected" : "") +
             '>My Seedream output</option><option value="Seedance" ' +
@@ -1164,7 +1204,7 @@ const actions = {
             ">Frame from my Seedance output</option></select></label>"
           : "") +
         field("ad", "What should carry into the shot?", a.note, "area") +
-        `<label class="check"><input id="au" type="checkbox" ${a.usable ? "checked" : ""} ${p.huntEdition && !["Seedream", "Seedance"].includes(a.provider) ? "disabled" : ""}> ${p.huntEdition ? "Approve a ByteDance frame for continuity." : "Approve this image as a production reference."}</label>` +
+        (a.kind === "video" ? "" : `<label class="check"><input id="au" type="checkbox" ${a.usable ? "checked" : ""} ${p.huntEdition && !["Seedream", "Seedance"].includes(a.provider) ? "disabled" : ""}> ${p.huntEdition ? "Approve a ByteDance frame for continuity." : "Approve this image as a production reference."}</label>`) +
         btn("asset-save", "Save reference", "primary", id),
     );
   },
@@ -1177,7 +1217,7 @@ const actions = {
     }
     a.note = val("ad");
     a.usable =
-      document.querySelector("#au").checked &&
+      a.kind !== "video" && document.querySelector("#au").checked &&
       (!p.huntEdition || ["Seedream", "Seedance"].includes(a.provider));
     await save();
     dialog.close();
@@ -1195,7 +1235,7 @@ const actions = {
         .join("\n"),
     });
     f.treatment = x.text;
-    event("Treatment drafted", "Creator writing preferences applied.");
+    event("Treatment drafted", "Creator writing preferences applied.", {directorModel: x.model});
     await save();
     render();
   },
@@ -1218,20 +1258,22 @@ const actions = {
     if (!f.brief.trim()) throw Error("Add a story in Edit brief first.");
     const copyProject = !!f.shots.length;
     const search = document.querySelector("#web").checked;
-    const inspiration = val("pi");
-    const images = await Promise.all(
-      p.assets
-        .filter((a) => !p.huntEdition || usableRef(a))
-        .slice(0, 4)
-        .map(async (a) => smallImage(await assetBlob(a), 720)),
-    );
-    const { film } = await api("plan", "OPENAI", {
+    const footage = p.assets.filter(a => a.purpose === "footage");
+    const mood = p.assets.filter(a => a.purpose !== "footage" && (!p.huntEdition || usableRef(a)));
+    const sampled = footage.slice(0,Math.max(2,4-mood.length));
+    const references = [...sampled,...mood].slice(0,4);
+    const inspiration = [f.look, f.continuity, f.sound, val("pi"), ...references.map((a,i) =>
+      [`Image ${i+1}`, a.name, a.purpose === "footage" ? "Recorded clip " + a.id : a.kind === "video" ? "Still from reference video" : "", a.note].filter(Boolean).join(" · ")
+    )].filter(Boolean).join("\n");
+    const images = await Promise.all(references.map(planningImage));
+    const { film, model } = await api("plan", "OPENAI", {
       brief: f.brief,
       images,
       ratio: f.ratio,
       duration: f.duration,
       search,
       inspiration,
+      footage: footage.map(({id,name,duration})=>({id,name,duration})),
     });
     const old = p;
     film.writingStyle = f.writingStyle;
@@ -1243,10 +1285,18 @@ const actions = {
     if (copyProject) {
       p = project(film);
       p.assets = structuredClone(old.assets);
+      p.tracks = structuredClone(old.tracks);
     } else p.film = film;
+    for (const shot of film.shots) {
+      const asset = footage.find(a => a.id === shot.footageId);
+      const start = Number(shot.inPoint || 0);
+      if (asset && Number.isFinite(start) && start >= 0 && start + shot.seconds <= asset.duration + .05)
+        useFootage(asset,shot,start);
+    }
     event(
       "Storyboard planned",
       film.shots.length + " shots with reference notes",
+      {directorModel: model},
     );
     await save();
     dialog.close();
@@ -1317,6 +1367,38 @@ const actions = {
       dialog.close();
       render();
     }
+  },
+  compare: async () => {
+    const takes = p.takes.filter(t=>t.shot===getShot().id && t.blob);
+    if (takes.length<2) return;
+    const options=takes.map(t=>`<option value="${attr(t.id)}">${safe(t.label)} · ${safe(({text:"Text only",first:"First frame",refs:"Reference images"})[t.controls?.mode] || t.provider || "Imported footage")}</option>`).join("");
+    modal("Compare takes",`<div class="compare-grid">${["First take","Second take"].map(label=>`<div><label class="field">${label}<select>${options}</select></label><video controls playsinline preload="metadata"></video></div>`).join("")}</div>`);
+    const panels=[...dialog.querySelectorAll(".compare-grid > div")];
+    await Promise.all(panels.map(async (panel,i)=>{
+      const select=panel.querySelector("select"), video=panel.querySelector("video");
+      select.selectedIndex=takes.length-2+i;
+      const load=async () => {
+        const take=takes.find(t=>t.id===select.value);
+        const url=await src(take);
+        if(select.value===take.id) video.src=url+"#t="+(take.inPoint||0);
+      };
+      select.onchange=load;
+      video.onplay=()=>panels.filter(other=>other!==panel).forEach(other=>other.querySelector("video").pause());
+      await load();
+    }));
+  },
+  "use-footage": () => {
+    const options = p.assets.filter(a=>a.purpose==="footage").map(a=>`<option value="${attr(a.id)}">${safe(a.name)}</option>`).join("");
+    modal("Use recorded footage",`<label class="field">Clip<select id="clip-choice">${options}</select></label>`+field("clip-start","Start in source seconds",0,"number")+btn("set-footage","Use in this shot","primary"));
+  },
+  "set-footage": async () => {
+    const asset = p.assets.find(a=>a.id===val("clip-choice") && a.purpose==="footage");
+    const start=Number(val("clip-start")),shot=getShot();
+    if (!asset || !Number.isFinite(start) || start<0) throw Error("Choose a clip and a valid start time.");
+    const duration=asset.duration || (await videoInfo(await src(asset))).duration;
+    if (start+shot.seconds>duration+.05) throw Error("Choose an earlier start or shorten this shot.");
+    useFootage(asset,shot,start);
+    await save();dialog.close();render();
   },
   importtake: () =>
     modal(
@@ -1486,7 +1568,7 @@ const actions = {
     const qa = document.querySelector("#batchQA").checked,
       fix = document.querySelector("#batchFix").checked;
     if (fix && !qa) throw Error("Enable frame review to use a repair pass.");
-    if ((!creds.ARK && !creds.code) || (qa && !creds.OPENAI && !creds.code)) {
+    if ((!creds.ARK) || (qa && !creds.OPENAI)) {
       settings();
       return;
     }
@@ -1515,14 +1597,22 @@ const actions = {
       render();
     }
   },
-  track: async () => {
-    const [f] = await picker("audio/*");
-    if (f) {
-      await makeTrack(f, f.name, p.tracks.length ? "overlay" : "mix");
-      event("Audio imported", f.name);
-      await save();
-      render();
-    }
+  track: () => modal("Import audio",
+    '<label class="field">Track type<select id="import-kind"><option value="music">Music</option><option value="overlay">Sound effect</option><option value="voice">Voice</option><option value="mix">Full replacement mix</option></select></label>'+
+    btn("track-file","Choose audio file","primary")+
+    field("audio-url","Or paste a direct audio file URL","","url")+btn("track-url","Import from URL")),
+  "track-file": async () => {
+    const [file] = await picker("audio/*");
+    if (file) await importSound(file,file.name);
+  },
+  "track-url": async () => {
+    const url = val("audio-url").trim();
+    if (!goodURL(url)) throw Error("Enter an HTTPS link to an audio file.");
+    let file;
+    try { file = await remoteMedia(url); }
+    catch { throw Error("The audio host did not allow this download. Choose the audio file from your device."); }
+    if (!file.type.startsWith("audio/")) throw Error("This link must return an audio file.");
+    await importSound(file,decodeURIComponent(new URL(url).pathname.split("/").pop() || "Imported audio"));
   },
   foley: () =>
     modal(
@@ -1596,24 +1686,40 @@ const actions = {
     dialog.close();
     render();
   },
+  "sync-music": id => {
+    const options=p.film.shots.map(s=>`<option value="${attr(s.id)}">${shotTimes(s.id)}s · ${safe(s.name)}</option>`).join("");
+    modal("Align a music hit",`<p>Line up the strongest nearby rise in the music with the start of a shot.</p><label class="field">Cut<select id="sync-shot">${options}</select></label>`+btn("sync-hit","Align music","primary",id));
+  },
+  "sync-hit": async id => {
+    const track=p.tracks.find(t=>t.id===id), at=shotTimes(val("sync-shot"));
+    const source=at-(track.offset||0)+(track.sourceStart||0);
+    const hit=await musicHitNear(track,source);
+    track.offset=Math.max(0,at-hit);
+    track.sourceStart=Math.max(0,hit-at);
+    event("Music hit aligned",track.name,{shot:val("sync-shot"),sourceTime:hit,timelineTime:at});
+    await save();dialog.close();render();
+  },
   trackedit: (id) => {
     const t = p.tracks.find((t) => t.id === id);
     modal(
       "Audio timing",
       field("tn", "Track name", t.name) +
-        field("to", "Start at second", t.offset, "number") +
+        field("to", "Timeline start in seconds", t.offset, "number") +
+        field("music-in", "Start in audio file, seconds", t.sourceStart || 0, "number") +
         field("tg", "Linear gain, 0–2", t.gain, "number") +
-        `<label class="field">Mix behavior<select id="tk">${["mix", "overlay", "voice"].map((k) => "<option " + (t.kind === k ? "selected" : "") + ">" + k + "</option>").join("")}</select></label>` +
-        btn("tracksave", "Save track", "primary", id),
+        `<label class="field">Mix behavior<select id="tk">${["music", "mix", "overlay", "voice"].map((k) => "<option " + (t.kind === k ? "selected" : "") + ">" + k + "</option>").join("")}</select></label>` +
+        `<label class="check"><input type="checkbox" id="duck-music" ${t.duck ? "checked" : ""}> Lower this music under take audio and voice</label>` + btn("tracksave", "Save track", "primary", id),
     );
   },
   tracksave: async (id) => {
     const t = p.tracks.find((t) => t.id === id);
     const offset = Number(val("to")),
       gain = Number(val("tg"));
-    if (offset < 0 || offset >= p.film.duration || gain < 0 || gain > 2)
+    const sourceStart=Number(val("music-in"));
+    if (!Number.isFinite(sourceStart) || sourceStart<0 || offset < 0 || offset >= p.film.duration || gain < 0 || gain > 2)
       throw Error("Check the offset and gain.");
-    Object.assign(t, { name: val("tn"), offset, gain, kind: val("tk") });
+    Object.assign(t, { name: val("tn"), offset, gain, sourceStart, kind: val("tk"), duck: document.querySelector("#duck-music").checked });
+    event("Mix adjusted", t.name, {trackType: t.kind, offset, sourceStart, gain, duck: t.duck});
     await save();
     dialog.close();
     render();
@@ -1648,6 +1754,7 @@ const actions = {
   },
   making: async () => {
     p.summary = buildNote();
+    p.automaticNote = true;
     await save();
     render();
   },
@@ -1707,6 +1814,10 @@ const actions = {
       "MP4 exported",
       p.film.duration + "s · " + p.film.ratio + " · 1080 · H.264/AAC",
     );
+    if (!p.summary || p.automaticNote) {
+      p.summary = buildNote();
+      p.automaticNote = true;
+    }
     await save();
     render();
   },
@@ -1733,7 +1844,7 @@ async function reviewTake(t, s) {
   t.review = out.verdict.toUpperCase() + " · " + out.text;
   t.suggestedAction = out.action;
   t.verdict = out.verdict;
-  event("Sampled frame review", t.review, { shot: s.id, take: t.id });
+  event("Sampled frame review", t.review, { shot: s.id, take: t.id, directorModel: out.model });
   await save();
   return out;
 }
@@ -1822,6 +1933,7 @@ async function saveShot(id, create) {
   tabs("Shot list");
 }
 const paid = new Set([
+  "foley-run",
   "generate-run",
   "still",
   "plan-run",
@@ -1882,7 +1994,7 @@ async function init() {
     p = await openPierNine();
     await save();
     onHome = false;
-    tab = params.get("view") === "notebook" ? "Notebook" : "Shot list";
+    tab = new Map([["notebook","Notebook"],["moodboard","Mood board"],["sound","Sound"]]).get(params.get("view")) || "Shot list";
     pick = p.film.shots[0]?.id || "s01";
   } else if (target || params.get("example") === "ai-hunter") {
     await acquireEditor();

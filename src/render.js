@@ -151,20 +151,27 @@ export async function exportCut(
     report("Mixing and packaging MP4");
     let args = ["-i", "cut.mkv"],
       filters = [],
-      ins = [];
+      ins = [], speech = [], music = [];
     if (!tracks.some((t) => t.kind === "mix")) {
       filters.push("[0:a]volume=1[a0]");
-      ins.push("[a0]");
+      speech.push("[a0]");
     }
     for (const [i, t] of tracks.entries()) {
       const name = "track" + i;
       await f.writeFile(name, await bytes(t));
-      args.push("-i", name);
+      args.push("-ss", String(Math.max(0,Number(t.sourceStart)||0)), "-i", name);
       filters.push(
         `[${i + 1}:a]aresample=48000,volume=${Math.max(0, Math.min(Number(t.gain ?? 1), 2))},adelay=${Math.round(Math.max(0, Number(t.offset) || 0) * 1000)}:all=1[a${i + 1}]`,
       );
-      ins.push("[a" + (i + 1) + "]");
+      const bus = t.kind === "music" && t.duck ? music : t.kind === "voice" ? speech : ins;
+      bus.push("[a" + (i + 1) + "]");
     }
+    if (speech.length && music.length) {
+      filters.push(speech.join("") + `amix=inputs=${speech.length}:normalize=0,apad,asplit=2[foreground][trigger]`);
+      filters.push(music.join("") + `amix=inputs=${music.length}:normalize=0[score]`);
+      filters.push("[score][trigger]sidechaincompress=threshold=0.035:ratio=5:attack=12:release=260[ducked]");
+      ins.push("[foreground]","[ducked]");
+    } else ins.push(...speech,...music);
     filters.push(
       ins.join("") +
         `amix=inputs=${ins.length}:duration=longest:normalize=0,alimiter=limit=0.85,apad[a]`,
