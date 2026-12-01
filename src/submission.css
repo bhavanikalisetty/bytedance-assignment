@@ -26,7 +26,8 @@
 .film-format { color: var(--red); font-size: .8rem; font-weight: 700; }
 .film-billing h1 {
   margin: .85rem 0 0;
-  font: 900 clamp(4rem, 7.8vw, 7.4rem)/.9 var(--display);
+  font: 900 clamp(4rem, 7.8vw, 7rem)/.9 var(--display);
+  white-space: nowrap;
   letter-spacing: -.015em;
   text-transform: uppercase;
 }
@@ -36,6 +37,7 @@
   font: 650 clamp(1.45rem, 2.7vw, 2.4rem)/1.1 'DM Sans Variable', Arial, sans-serif;
   letter-spacing: -.035em;
   text-transform: none;
+  white-space: normal;
 }
 .film-credit { margin: .9rem 0 1.5rem; color: var(--muted); }
 .film-story { max-width: 34ch; font-size: clamp(1rem, 1.5vw, 1.15rem); }
