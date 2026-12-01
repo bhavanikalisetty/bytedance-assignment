@@ -134,6 +134,7 @@ async function openPierNine() {
     quay: "The upper market walkway", marshal: "The marshal",
     exchange: "Tala receives the saber", rollover: "The overturned sedan",
     bag: "The orange zipper", "direct-grip": "The amber core",
+    "kit-passenger": "Kit in the passenger seat", "pilot-catch": "The pilot catches the satchel",
   };
   for (const name of files) {
     const image = await fetch("/pier-nine/" + encodeURIComponent(name) + ".webp");

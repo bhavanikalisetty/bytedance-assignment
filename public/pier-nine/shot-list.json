@@ -6,12 +6,12 @@
   "duration": 35,
   "treatment": "Tala misses the moving car. Kit boards with the core, then passes the saber through the window when a hunter cuts across the street. The crew drives him off. A second wave overturns the car. Dockworkers help all three reach the waiting ferry.",
   "look": "Vertical 9:16 multiplayer heist teaser, original contemporary sculpted 3D animation. It is the same rain-soaked port at blue hour. Petrol-blue shadows, warm light at occupied storefronts, wet fabric and hard reflections in puddles. Favor a visible shift of balance, a glance or a hand making contact over ornamental camera travel. Keep the principal action inside the middle two-thirds of the phone frame. Crowds react to what they can see a moment after it happens. No written words or generated HUD.",
-  "continuity": "Bo wears yellow and drives. Kit rides beside him with the amber core, cyan short hair, orange glove and navy jacket. The older marshal has slick dark hair, a thick neck, broad shoulders and a long plum coat. The marshal climbs the driver’s side. Kit passes the saber through the opposite passenger window. Tala stays toward the rear, then turns across the roof to meet the marshal. It rains through the entire escape.",
+  "continuity": "Bo wears yellow and drives. Kit rides beside him with the amber core, cyan short hair, orange glove and navy jacket. The older marshal has slick dark hair, a thick neck, broad shoulders and a long plum coat. The marshal climbs the driver’s side. Kit passes the saber through the opposite passenger window. Tala stays toward the rear, then turns across the roof to meet the marshal. It rains through the entire escape. The pilot catches the bag alone. Kit, Tala and Bo reach the ramp in that order.",
   "sound": "An original bass riff, break drums and rain carry the chase. Metal marks the grip, the saber sweep opens a hole in the beat, and wet boots ring on the gangway. The soundtrack is instrumental.",
   "cast": [
     {
       "name": "Bo",
-      "detail": "Silver buzz cut, dark skin, mustard puffer. Drives the sedan."
+      "detail": "Broad build, dark skin, silver buzz cut and yellow puffer. Drives the sedan and boards the ferry last."
     },
     {
       "name": "Tala",
@@ -19,7 +19,7 @@
     },
     {
       "name": "Kit",
-      "detail": "Blue hair, navy jacket and orange glove. Carries the core."
+      "detail": "Lean face, choppy cyan fringe, dark shaved sides, navy collar and burnt-orange gloves. Rides in the passenger seat and hands Tala the saber."
     },
     {
       "name": "The marshal",
@@ -31,7 +31,7 @@
     },
     {
       "name": "The pilot",
-      "detail": "Gray hair and a cream slicker. Waits for the core on the ferry."
+      "detail": "Gray bob and cream work jacket. Catches the crew’s satchel alone, then powers up the ferry."
     }
   ],
   "palette": [
@@ -124,7 +124,7 @@
       "name": "The bridge",
       "coverage": "Use the camera positions and cuts described in the action. Leave lettering for the edit.",
       "seconds": 4,
-      "anchor": "Tala is on the rear half of the roof as the car travels right.",
+      "anchor": "Tala is on the rear half of the roof as the sedan reaches the bridge.",
       "action": "The marshal drops from the bridge onto the driver’s side and climbs over the roof edge above Bo. Tala stays on the passenger half of the roof.",
       "camera": "Track the driver-side mirror and front wheel from the bridge fall to the roof. Identify Bo at the wheel.",
       "exit": "The marshal has pulled himself over the forward driver-side edge above Bo.",
@@ -142,15 +142,16 @@
       "coverage": "Use the camera positions and cuts described in the action. Leave lettering for the edit.",
       "seconds": 2,
       "anchor": "The marshal is above the driver’s window; Kit is across the cabin.",
-      "action": "Kit passes the hilt out of the opposite passenger window once the marshal is above the driver’s window. Tala takes it in open air and turns across the roof to face him.",
-      "camera": "Show both sides of the roof before cutting close to the hilt at the passenger window.",
+      "action": "Kit leans out of the passenger window and raises the hilt. Tala takes it from his orange glove and turns toward the marshal over Bo’s side of the car.",
+      "camera": "Cut from Bo at the wheel to Kit raising the hilt at the passenger window. Go overhead as Tala turns.",
       "exit": "The hilt is in Tala’s hand, outside the car.",
       "sound": "Fabric, glove and metal clip.",
-      "check": "Both hands and the hilt must clear the window frame.",
-      "repair": "Kit passes the hilt out of the opposite passenger window once the marshal is above the driver’s window. Tala takes it in open air and turns across the roof to face him.",
+      "check": "Match Kit to his boarding close-up. His choppy cyan fringe falls forward over an angular face. Follow the hilt from his glove into Tala’s hand outside the open window.",
+      "repair": "Kit leans out of the passenger window and raises the hilt. Tala takes it from his orange glove and turns toward the marshal over Bo’s side of the car.",
       "refs": [
-        "kit",
-        "tala"
+        "kit-passenger",
+        "strike",
+        "exchange"
       ]
     },
     {
@@ -209,14 +210,15 @@
       "coverage": "Use the camera positions and cuts described in the action. Leave lettering for the edit.",
       "seconds": 4,
       "anchor": "Kit runs through the awning with the bag.",
-      "action": "Kit throws the bag to the pilot. From the side of the gangway we see Kit, Tala and Bo sprint up the ramp and cross the ferry threshold.",
-      "camera": "Follow the bag to the pilot, then track the sprint from the side.",
+      "action": "Kit throws the satchel. The pilot catches it alone. Kit reaches the gangway first, Tala follows and Bo jumps through the ferry door last.",
+      "camera": "Follow the bag to the pilot’s hands. Go wide on the ramp, then close on Bo as he clears the door.",
       "exit": "The pilot holds the bag and Bo clears the ramp.",
       "sound": "Canvas lands, then three sets of feet on steel.",
-      "check": "All three cross the threshold at a run.",
-      "repair": "Kit throws the bag to the pilot. From the side of the gangway we see Kit, Tala and Bo sprint up the ramp and cross the ferry threshold.",
+      "check": "The pilot catches the only satchel alone. Bo first appears on the gangway behind Tala. Follow his yellow jacket through the door.",
+      "repair": "Kit throws the satchel. The pilot catches it alone. Kit reaches the gangway first, Tala follows and Bo jumps through the ferry door last.",
       "refs": [
         "bag",
+        "pilot-catch",
         "landing"
       ]
     },

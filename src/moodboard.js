@@ -34,14 +34,14 @@ const beats = [
   ["bo","Bo","Waits with the engine running."],["kit","Kit","Gets the core into the car."],["exchange","Tala","Takes the saber on the roof."],["rollover","The quay","The second wave ends the drive."],["locals","The dockworkers","Hold the curtain until the last runner clears it."],["ferry","The ferry","The lights answer from across the water."]
 ];
 const figure = ([file,alt]) => still(file,alt,'loading="lazy" decoding="async"');
-const movieButton = (label="Watch trailer") => `<button class="watch" data-movie="AI-Hunter-Pier-Nine.mp4?cut=roof-cross"><span aria-hidden="true">▶</span>${label}</button>`;
+const movieButton = (label="Watch trailer") => `<button class="watch" data-movie="AI-Hunter-Pier-Nine.mp4?cut=kit-ferry"><span aria-hidden="true">▶</span>${label}</button>`;
 document.querySelector("#direction").innerHTML = `
 <header class="site-head"><div class="wrap head-inner"><a class="wordmark" href="/">Takecraft</a><nav aria-label="Studio"><a href="/">Create a film</a><a href="/moodboard" aria-current="page">Moodboard</a></nav></div></header>
 <div class="wrap">
   <section class="lead" id="film" aria-labelledby="title">
     <div class="lead-copy"><p class="eyebrow">Director’s moodboard</p><h1 id="title">AI Hunter</h1><h2>Pier Nine</h2><p class="logline">Kit steals the core. Bo has the car moving before Tala can get inside. At the end of the quay, a ferry full of people is waiting in the dark.</p>
     ${movieButton()}<div class="spec">Game teaser <span>·</span> 35 seconds <span>·</span> 9:16</div></div>
-    <button class="triptych" data-movie="AI-Hunter-Pier-Nine.mp4?cut=roof-cross" aria-label="Play AI Hunter: Pier Nine with sound">${still("kit","Kit with the wet amber core")}${still("fight","Tala confronts the hunter on the car roof")}${still("ferry","The escape at Pier Nine")}</button>
+    <button class="triptych" data-movie="AI-Hunter-Pier-Nine.mp4?cut=kit-ferry" aria-label="Play AI Hunter: Pier Nine with sound">${still("kit","Kit with the wet amber core")}${still("fight","Tala confronts the hunter on the car roof")}${still("ferry","The escape at Pier Nine")}</button>
   </section>
   <nav class="chapters" aria-label="Moodboard sections"><a href="#references">References</a><a href="#changes">What changed</a><a href="#sequence">The sequence</a><a href="#making">Making of</a></nav>
   <section class="board-section" id="references"><div class="section-head"><h2>References</h2><p>The images Bhavani brought to the cut, and where their influence shows up on screen.</p></div>
